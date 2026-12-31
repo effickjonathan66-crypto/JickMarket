@@ -5,257 +5,361 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101b35">
-  <meta name="description" content="JickMarket is Ghana's marketplace for buying, selling and discovering products, properties and professional services.">
-  <title>JickMarket | Ghana's All-in-One Marketplace</title>
+  <meta name="description" content="JickMarket Ghana - Discover properties, vehicles, gold, electronics, businesses and trusted professionals.">
+  <title>JickMarket | Discover. Connect. Trade.</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <header class="header">
-    <div class="container header-content">
-      <a href="#home" class="logo">Jick<span>Market</span></a>
+<header class="header">
+  <div class="container header-inner">
+    <a href="#home" class="logo">
+      JICK<span>MARKET</span>
+      <small>GHANA'S MARKETPLACE</small>
+    </a>
 
-      <nav>
-        <a href="#categories">Categories</a>
-        <a href="#properties">Real Estate</a>
-        <a href="#professionals">Professionals</a>
-        <a href="#how">How It Works</a>
-        <a href="#account">Contact</a>
-      </nav>
+    <button class="menu-toggle" id="menuBtn" aria-label="Open navigation">☰</button>
 
-      <a href="#sell" class="btn btn-primary">Post Listing</a>
+    <nav id="mainNav">
+      <a href="#categories">Categories</a>
+      <a href="#featured">Marketplace</a>
+      <a href="#professionals">Professionals</a>
+      <a href="#how">How it works</a>
+      <a href="#sell" class="mobile-sell">Start Selling</a>
+    </nav>
 
-      <button id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
-        ☰
-      </button>
+    <div class="header-actions">
+      <a href="#account" class="login-link">Sign in</a>
+      <a href="#sell" class="header-button">＋ Sell on JickMarket</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="container">
-        <p class="eyebrow">WELCOME TO JICKMARKET</p>
-        <h1>Ghana's Marketplace for <span>Everything</span></h1>
-        <p class="hero-description">
-          Buy, sell and discover products, properties, businesses and trusted professionals in one place.
-        </p>
+<main>
 
-        <form id="searchForm" class="search-box">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="What are you looking for?"
-            aria-label="Search marketplace listings"
-          >
-          <button type="submit" class="btn btn-primary">Search</button>
-        </form>
+<section class="hero" id="home">
+  <div class="hero-overlay"></div>
 
-        <p class="hero-note">
-          Discover opportunities. Connect with sellers. Do business.
-        </p>
-      </div>
-    </section>
+  <div class="container hero-content">
+    <div class="hero-badge">GHANA'S ALL-IN-ONE MARKETPLACE</div>
 
-    <section class="categories-section" id="categories">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">EXPLORE JICKMARKET</p>
-          <h2>Explore Categories</h2>
-          <p>Find exactly what you need.</p>
-        </div>
+    <h1>
+      Everything you need.<br>
+      <span>One marketplace.</span>
+    </h1>
 
-        <div class="category-grid">
-          <button class="category active" data-category="all" type="button">
-            <span>🌍</span> All Categories
-          </button>
-          <button class="category" data-category="Gold & Jewellery" type="button">
-            <span>💎</span> Gold & Jewellery
-          </button>
-          <button class="category" data-category="Real Estate" type="button">
-            <span>🏠</span> Real Estate
-          </button>
-          <button class="category" data-category="Vehicles" type="button">
-            <span>🚗</span> Vehicles
-          </button>
-          <button class="category" data-category="Professionals" type="button">
-            <span>🛠️</span> Professionals
-          </button>
-          <button class="category" data-category="Electronics" type="button">
-            <span>📱</span> Electronics
-          </button>
-          <button class="category" data-category="Fashion" type="button">
-            <span>👕</span> Fashion
-          </button>
-          <button class="category" data-category="Agriculture" type="button">
-            <span>🌾</span> Agriculture
-          </button>
-          <button class="category" data-category="Business" type="button">
-            <span>🏢</span> Business
-          </button>
-          <button class="category" data-category="Events" type="button">
-            <span>🎉</span> Events
-          </button>
-          <button class="category" data-category="Other Services" type="button">
-            <span>⭐</span> Other Services
-          </button>
-        </div>
-      </div>
-    </section>
+    <p>
+      Discover exceptional products, properties, businesses and
+      trusted professionals across Ghana.
+    </p>
 
-    <section class="listings-section" id="listings">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">DISCOVER OPPORTUNITIES</p>
-          <h2>Featured Listings</h2>
-          <p>Examples of the opportunities JickMarket will bring together.</p>
-        </div>
+    <form class="search-box" id="searchForm">
+      <span class="search-icon">⌕</span>
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="What are you looking for today?"
+        aria-label="Search listings"
+      >
+      <button type="submit">Search</button>
+    </form>
 
-        <div class="listing-grid" id="listingGrid">
+    <div class="popular-searches">
+      <span>Popular:</span>
+      <a href="#featured" data-search="Cars">Cars</a>
+      <a href="#featured" data-search="Houses">Houses</a>
+      <a href="#featured" data-search="Gold">Gold</a>
+      <a href="#featured" data-search="Electronics">Electronics</a>
+    </div>
+  </div>
 
-          <article class="listing" data-category="Gold & Jewellery">
-            <div class="listing-image">💎</div>
-            <div class="listing-content">
-              <span class="listing-category">Gold & Jewellery</span>
-              <h3>Gold and Jewellery Marketplace</h3>
-              <p>Discover gold and jewellery offers from sellers.</p>
-              <a href="#sell" class="listing-link">Explore category →</a>
-            </div>
-          </article>
+  <div class="hero-bottom">
+    <div class="container hero-stats">
+      <div><strong>10+</strong><span>Marketplace categories</span></div>
+      <div><strong>All Ghana</strong><span>Discover opportunities nationwide</span></div>
+      <div><strong>One place</strong><span>Buy, sell and connect</span></div>
+    </div>
+  </div>
+</section>
 
-          <article class="listing" data-category="Real Estate">
-            <div class="listing-image">🏡</div>
-            <div class="listing-content">
-              <span class="listing-category">Real Estate</span>
-              <h3>Houses and Properties</h3>
-              <p>Discover houses, land and commercial properties.</p>
-              <a href="#properties" class="listing-link">Explore properties →</a>
-            </div>
-          </article>
-
-          <article class="listing" data-category="Professionals">
-            <div class="listing-image">🔧</div>
-            <div class="listing-content">
-              <span class="listing-category">Professionals</span>
-              <h3>Plumbers and Electricians</h3>
-              <p>Find skilled professionals for your projects.</p>
-              <a href="#professionals" class="listing-link">Find professionals →</a>
-            </div>
-          </article>
-
-          <article class="listing" data-category="Vehicles">
-            <div class="listing-image">🚘</div>
-            <div class="listing-content">
-              <span class="listing-category">Vehicles</span>
-              <h3>Cars and Motorcycles</h3>
-              <p>Discover vehicles offered by sellers.</p>
-              <a href="#sell" class="listing-link">Explore vehicles →</a>
-            </div>
-          </article>
-
-        </div>
-
-        <p id="noResults" hidden>
-          No listings found. Try another search or category.
-        </p>
-      </div>
-    </section>
-
-    <section class="info-section" id="professionals">
-      <div class="container info-content">
-        <div>
-          <p class="eyebrow">FIND THE RIGHT EXPERT</p>
-          <h2>Connect with Skilled Professionals</h2>
-          <p>
-            Find plumbers, electricians, mechanics, carpenters, painters,
-            cleaners, photographers, tutors and many other service providers.
-          </p>
-          <a href="#sell" class="btn btn-primary">Become a Service Provider</a>
-        </div>
-        <div class="info-icon">🧰</div>
-      </div>
-    </section>
-
-    <section class="info-section alternate" id="properties">
-      <div class="container info-content">
-        <div class="info-icon">🏘️</div>
-        <div>
-          <p class="eyebrow">PROPERTY MARKETPLACE</p>
-          <h2>Discover Real Estate Opportunities</h2>
-          <p>
-            Explore houses, apartments, land, shops and commercial properties.
-            Always verify ownership and property documents before making payment.
-          </p>
-          <a href="#sell" class="btn btn-primary">List a Property</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="sell-section" id="sell">
-      <div class="container">
-        <p class="eyebrow">GROW YOUR BUSINESS</p>
-        <h2>Have Something to Sell or Offer?</h2>
-        <p>
-          JickMarket brings buyers, sellers and service providers together.
-          Get ready to showcase your products and services.
-        </p>
-        <a href="#account" class="btn btn-primary">Get Started</a>
-      </div>
-    </section>
-
-    <section class="how-section" id="how">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">SIMPLE AND CONVENIENT</p>
-          <h2>How JickMarket Works</h2>
-        </div>
-
-        <div class="steps-grid">
-          <div class="step">
-            <span>01</span>
-            <h3>Discover</h3>
-            <p>Browse products, properties and professional services.</p>
-          </div>
-
-          <div class="step">
-            <span>02</span>
-            <h3>Connect</h3>
-            <p>Contact the seller or service provider to discuss details.</p>
-          </div>
-
-          <div class="step">
-            <span>03</span>
-            <h3>Make Your Deal</h3>
-            <p>Agree on the terms and use a safe payment method.</p>
-          </div>
-        </div>
-
-        <p class="safety-note">
-          Safety first: Verify sellers, inspect products and properties,
-          and confirm payment details before sending money.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer id="account">
-    <div class="container footer-content">
+<section class="categories section" id="categories">
+  <div class="container">
+    <div class="section-heading">
       <div>
-        <a href="#home" class="logo">Jick<span>Market</span></a>
-        <p>Ghana's all-in-one marketplace.</p>
+        <span class="eyebrow">EXPLORE THE MARKETPLACE</span>
+        <h2>What are you looking for?</h2>
+        <p>Explore different categories and discover great opportunities.</p>
+      </div>
+    </div>
+
+    <div class="category-grid">
+
+      <button class="category-card active" data-category="all">
+        <span class="category-icon">✦</span>
+        <strong>Everything</strong>
+        <small>Explore all</small>
+      </button>
+
+      <button class="category-card" data-category="Gold & Jewellery">
+        <span class="category-icon">◇</span>
+        <strong>Gold & Jewellery</strong>
+        <small>Precious finds</small>
+      </button>
+
+      <button class="category-card" data-category="Real Estate">
+        <span class="category-icon">⌂</span>
+        <strong>Real Estate</strong>
+        <small>Homes and land</small>
+      </button>
+
+      <button class="category-card" data-category="Vehicles">
+        <span class="category-icon">▰</span>
+        <strong>Vehicles</strong>
+        <small>Cars and more</small>
+      </button>
+
+      <button class="category-card" data-category="Electronics">
+        <span class="category-icon">▣</span>
+        <strong>Electronics</strong>
+        <small>Tech and gadgets</small>
+      </button>
+
+      <button class="category-card" data-category="Fashion">
+        <span class="category-icon">◇</span>
+        <strong>Fashion</strong>
+        <small>Style and clothing</small>
+      </button>
+
+      <button class="category-card" data-category="Agriculture">
+        <span class="category-icon">♧</span>
+        <strong>Agriculture</strong>
+        <small>Farm products</small>
+      </button>
+
+      <button class="category-card" data-category="Business">
+        <span class="category-icon">▤</span>
+        <strong>Businesses</strong>
+        <small>Business opportunities</small>
+      </button>
+
+      <button class="category-card" data-category="Professionals">
+        <span class="category-icon">⚒</span>
+        <strong>Professionals</strong>
+        <small>Find skilled experts</small>
+      </button>
+
+      <button class="category-card" data-category="Events">
+        <span class="category-icon">✧</span>
+        <strong>Events</strong>
+        <small>Events and services</small>
+      </button>
+
+      <button class="category-card" data-category="Other Services">
+        <span class="category-icon">＋</span>
+        <strong>Other Services</strong>
+        <small>More opportunities</small>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<section class="featured section" id="featured">
+  <div class="container">
+
+    <div class="section-heading featured-heading">
+      <div>
+        <span class="eyebrow">DISCOVER WHAT'S AVAILABLE</span>
+        <h2>Explore the marketplace</h2>
+        <p>Browse our marketplace categories and featured examples.</p>
+      </div>
+      <span class="featured-label">MARKETPLACE</span>
+    </div>
+
+    <div class="listing-grid" id="listingGrid">
+
+      <article class="listing-card" data-category="Gold & Jewellery">
+        <div class="listing-visual gold-visual">
+          <span class="visual-label">GOLD & JEWELLERY</span>
+          <span class="visual-symbol">◇</span>
+        </div>
+        <div class="listing-info">
+          <span class="listing-type">GOLD & JEWELLERY</span>
+          <h3>Gold and Precious Jewellery</h3>
+          <p>Discover jewellery and precious metal offers.</p>
+          <a href="#sell">Explore category →</a>
+        </div>
+      </article>
+
+      <article class="listing-card" data-category="Real Estate">
+        <div class="listing-visual property-visual">
+          <span class="visual-label">REAL ESTATE</span>
+          <span class="visual-symbol">⌂</span>
+        </div>
+        <div class="listing-info">
+          <span class="listing-type">PROPERTY</span>
+          <h3>Houses, Land and Apartments</h3>
+          <p>Explore residential and commercial properties.</p>
+          <a href="#sell">Explore properties →</a>
+        </div>
+      </article>
+
+      <article class="listing-card" data-category="Vehicles">
+        <div class="listing-visual vehicle-visual">
+          <span class="visual-label">VEHICLES</span>
+          <span class="visual-symbol">▰</span>
+        </div>
+        <div class="listing-info">
+          <span class="listing-type">AUTOMOTIVE</span>
+          <h3>Cars and Motorcycles</h3>
+          <p>Discover vehicles available from sellers.</p>
+          <a href="#sell">Explore vehicles →</a>
+        </div>
+      </article>
+
+      <article class="listing-card" data-category="Professionals">
+        <div class="listing-visual service-visual">
+          <span class="visual-label">PROFESSIONAL SERVICES</span>
+          <span class="visual-symbol">⚒</span>
+        </div>
+        <div class="listing-info">
+          <span class="listing-type">SERVICES</span>
+          <h3>Skilled Professionals</h3>
+          <p>Find plumbers, electricians, mechanics and more.</p>
+          <a href="#professionals">Find professionals →</a>
+        </div>
+      </article>
+
+    </div>
+
+    <p id="noResults" hidden>No matching listings found. Try another search.</p>
+
+    <p class="demo-notice">
+      These are illustrative category previews, not live seller advertisements.
+    </p>
+  </div>
+</section>
+
+<section class="professional-section section" id="professionals">
+  <div class="container professional-layout">
+    <div>
+      <span class="eyebrow">SERVICES YOU CAN DISCOVER</span>
+      <h2>Find the right professional for the job.</h2>
+      <p>
+        Connect with skilled plumbers, electricians, mechanics,
+        carpenters, painters, cleaners, photographers, tutors
+        and other service providers.
+      </p>
+      <a href="#sell" class="primary-button">List your services →</a>
+    </div>
+
+    <div class="professional-list">
+      <div><span>01</span><strong>Plumbers</strong><small>Repairs and installations</small></div>
+      <div><span>02</span><strong>Electricians</strong><small>Electrical services</small></div>
+      <div><span>03</span><strong>Mechanics</strong><small>Vehicle maintenance</small></div>
+      <div><span>04</span><strong>Carpenters</strong><small>Woodwork and furniture</small></div>
+      <div><span>05</span><strong>Photographers</strong><small>Photography and events</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="sell-section section" id="sell">
+  <div class="container sell-content">
+    <span class="eyebrow">GROW WITH JICKMARKET</span>
+    <h2>Have something to sell?</h2>
+    <p>
+      Bring your products, properties, business or professional
+      services to a marketplace built to connect Ghana.
+    </p>
+    <a href="#account" class="sell-button">Start selling with JickMarket →</a>
+  </div>
+</section>
+
+<section class="how-section section" id="how">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">SIMPLE. DIRECT. CONVENIENT.</span>
+        <h2>How JickMarket works</h2>
+        <p>Three simple steps to connect with opportunities.</p>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-number">01</span>
+        <h3>Discover</h3>
+        <p>Explore products, properties, businesses and services.</p>
       </div>
 
-      <div class="footer-links">
-        <a href="#categories">Categories</a>
-        <a href="#sell">Sell with us</a>
-        <a href="#how">How it works</a>
+      <div class="step-card">
+        <span class="step-number">02</span>
+        <h3>Connect</h3>
+        <p>Contact sellers and discuss the details of an offer.</p>
       </div>
 
-      <p class="copyright">
-        © <span id="year"></span> JickMarket. All rights reserved.
+      <div class="step-card">
+        <span class="step-number">03</span>
+        <h3>Make your deal</h3>
+        <p>Agree on the terms and use safe payment practices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="safety-section">
+  <div class="container safety-inner">
+    <span class="safety-icon">!</span>
+    <div>
+      <h3>Trade with care</h3>
+      <p>
+        Verify sellers and documents, inspect goods and properties,
+        and confirm payment details before sending money.
+        JickMarket does not currently hold buyer payments.
       </p>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script src="script.js"></script>
+</main>
+
+<footer class="footer" id="account">
+  <div class="container footer-main">
+    <div>
+      <a href="#home" class="logo footer-logo">
+        JICK<span>MARKET</span>
+        <small>GHANA'S MARKETPLACE</small>
+      </a>
+      <p>Discover. Connect. Trade.</p>
+    </div>
+
+    <div class="footer-column">
+      <h4>Marketplace</h4>
+      <a href="#categories">Categories</a>
+      <a href="#featured">Explore listings</a>
+      <a href="#professionals">Professionals</a>
+    </div>
+
+    <div class="footer-column">
+      <h4>For sellers</h4>
+      <a href="#sell">Start selling</a>
+      <a href="#how">How it works</a>
+    </div>
+
+    <div class="footer-column">
+      <h4>JickMarket</h4>
+      <a href="#home">Home</a>
+      <a href="#account">Contact</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© <span id="year"></span> JickMarket. All rights reserved.</p>
+    <span>Made for Ghana 🇬🇭</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
