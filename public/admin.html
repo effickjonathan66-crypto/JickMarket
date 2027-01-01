@@ -142,7 +142,8 @@
 
     .primary-btn, .approve-btn, .reject-btn,
     .read-btn, .refresh-btn, .verify-btn,
-    .unverify-btn, .suspend-btn, .reactivate-btn {
+    .unverify-btn, .suspend-btn, .reactivate-btn,
+    .details-btn {
       border: 0;
       border-radius: 8px;
       padding: 11px 14px;
@@ -401,6 +402,95 @@
       color: #126b42;
     }
 
+    .details-btn {
+      background: #e6f1ff;
+      color: #075dbb;
+    }
+
+    /* ACCOUNT DETAILS MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(10, 20, 38, .68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .details-modal {
+      width: min(520px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: white;
+      border-radius: 15px;
+      padding: 23px;
+      box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    }
+
+    .modal-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 13px;
+      margin-bottom: 17px;
+    }
+
+    .modal-heading h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .modal-close {
+      border: 0;
+      background: #edf1f7;
+      color: var(--navy);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .detail-row {
+      padding: 12px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .detail-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      display: block;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .modal-done {
+      background: var(--navy);
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-weight: bold;
+    }
+
     .empty {
       padding: 24px;
       text-align: center;
@@ -458,6 +548,7 @@
       .panel { padding: 19px; }
       .photos img { width: 90px; height: 75px; }
       .account-toolbar { grid-template-columns: 1fr; }
+      .details-modal { padding: 18px; }
     }
   </style>
 </head>
@@ -588,7 +679,6 @@
       </div>
     </section>
 
-    <!-- ACCOUNT MANAGEMENT -->
     <section class="section" id="accountManagementSection">
       <div class="section-title">
         <h2>Account Management 👥</h2>
@@ -596,9 +686,8 @@
       </div>
 
       <p class="muted">
-        Review registered customer and seller accounts. You can suspend
-        accounts that violate marketplace rules or reactivate them later.
-        Suspended accounts are not permanently deleted.
+        Review registered customer and seller accounts. You can inspect
+        account details, suspend accounts or reactivate them later.
       </p>
 
       <div class="account-toolbar">
@@ -625,6 +714,32 @@
 
   </section>
 </main>
+
+<!-- ACCOUNT DETAILS MODAL -->
+<div id="accountDetailsModal"
+  class="modal-overlay hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="detailsModalTitle">
+
+  <div class="details-modal">
+    <div class="modal-heading">
+      <h2 id="detailsModalTitle">Account Details</h2>
+      <button id="closeDetailsButton"
+        class="modal-close"
+        type="button"
+        aria-label="Close details">×</button>
+    </div>
+
+    <div id="accountDetailsContent"></div>
+
+    <div class="modal-footer">
+      <button id="doneDetailsButton"
+        class="modal-done"
+        type="button">Close</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   © 2027 JickMarket. Administrator access is restricted.
@@ -688,6 +803,7 @@ function showLogin(message = "") {
   dashboardSection.classList.add("hidden");
   logoutTop.classList.add("hidden");
   notificationBell.classList.add("hidden");
+  closeAccountDetails();
 
   if (dashboardPollTimer) {
     clearInterval(dashboardPollTimer);
@@ -913,7 +1029,7 @@ function renderSellers(sellers) {
         <p><strong>Email:</strong> ${escapeHTML(seller.email || "Not available")}</p>
         <p><strong>Phone:</strong> ${escapeHTML(seller.phone || "Not provided")}</p>
         <p><strong>Seller ID:</strong> ${escapeHTML(seller.id)}</p>
-        <p><strong>Account type:</strong> ${escapeHTML(seller.account_type || "seller")}</p>
+        <p><strong>Account type:</strong> Seller</p>
 
         <div class="seller-actions">
           ${verified
@@ -940,6 +1056,122 @@ function renderSellers(sellers) {
   }).join("");
 }
 
+/* ACCOUNT DETAILS */
+
+function showAccountDetails(account) {
+  const modal = document.getElementById("accountDetailsModal");
+  const content = document.getElementById("accountDetailsContent");
+
+  const accountType = account.account_type === "seller"
+    ? "Seller"
+    : "Customer";
+
+  const suspended = account.suspended === true;
+
+  const verificationText = account.account_type === "seller"
+    ? (account.verified ? "✓ Verified Seller" : "Not verified")
+    : "Not applicable";
+
+  const verificationClass = account.verified
+    ? "verified-badge"
+    : "unverified-badge";
+
+  document.getElementById("detailsModalTitle").textContent =
+    account.full_name || "Account Details";
+
+  content.innerHTML = `
+    <div class="detail-row">
+      <span class="detail-label">Full name</span>
+      <span class="detail-value">${escapeHTML(account.full_name || "Not provided")}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Email address</span>
+      <span class="detail-value">${escapeHTML(account.email || "Not available")}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Phone number</span>
+      <span class="detail-value">${escapeHTML(account.phone || "Not provided")}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Account ID</span>
+      <span class="detail-value">${escapeHTML(account.id)}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Account type</span>
+      <span class="detail-value">${escapeHTML(accountType)}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Registration date</span>
+      <span class="detail-value">${escapeHTML(formatDate(account.created_at))}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Account status</span>
+      <span class="account-status ${suspended ? "suspended-status" : "active-status"}">
+        ${suspended ? "SUSPENDED" : "ACTIVE"}
+      </span>
+    </div>
+
+    ${suspended && account.banned_until ? `
+      <div class="detail-row">
+        <span class="detail-label">Suspended until</span>
+        <span class="detail-value">${escapeHTML(formatDate(account.banned_until))}</span>
+      </div>
+    ` : ""}
+
+    <div class="detail-row">
+      <span class="detail-label">Seller verification</span>
+      <span class="detail-value">
+        ${account.account_type === "seller"
+          ? `<span class="${verificationClass}">${escapeHTML(verificationText)}</span>`
+          : "Not applicable"}
+      </span>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  document.getElementById("closeDetailsButton").focus();
+}
+
+function closeAccountDetails() {
+  document.getElementById("accountDetailsModal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("closeDetailsButton").addEventListener(
+  "click",
+  closeAccountDetails
+);
+
+document.getElementById("doneDetailsButton").addEventListener(
+  "click",
+  closeAccountDetails
+);
+
+document.getElementById("accountDetailsModal").addEventListener(
+  "click",
+  function(event) {
+    if (event.target.id === "accountDetailsModal") {
+      closeAccountDetails();
+    }
+  }
+);
+
+document.addEventListener("keydown", function(event) {
+  if (
+    event.key === "Escape" &&
+    !document.getElementById("accountDetailsModal").classList.contains("hidden")
+  ) {
+    closeAccountDetails();
+  }
+});
+
 // ACCOUNT MANAGEMENT DISPLAY
 function renderAccounts() {
   const container = document.getElementById("accountsList");
@@ -947,7 +1179,7 @@ function renderAccounts() {
     .value.trim().toLowerCase();
   const filter = document.getElementById("accountFilter").value;
 
-  let accounts = allAccounts.filter(function(account) {
+  const accounts = allAccounts.filter(function(account) {
     const searchable = [
       account.full_name,
       account.email,
@@ -959,10 +1191,7 @@ function renderAccounts() {
       return false;
     }
 
-    if (
-      filter === "customer" ||
-      filter === "seller"
-    ) {
+    if (filter === "customer" || filter === "seller") {
       return account.account_type === filter;
     }
 
@@ -1002,19 +1231,27 @@ function renderAccounts() {
           <span class="account-status ${account.account_type === "seller" ? "seller-tag" : "customer-tag"}">
             ${escapeHTML(accountType.toUpperCase())}
           </span>
+
+          ${account.account_type === "seller"
+            ? (account.verified
+              ? '<span class="verified-badge">✓ VERIFIED</span>'
+              : '<span class="unverified-badge">NOT VERIFIED</span>')
+            : ""
+          }
         </p>
 
         <p><strong>Email:</strong> ${escapeHTML(account.email || "Not available")}</p>
         <p><strong>Phone:</strong> ${escapeHTML(account.phone || "Not provided")}</p>
-        <p><strong>Account ID:</strong> ${escapeHTML(account.id)}</p>
         <p><strong>Registered:</strong> ${escapeHTML(formatDate(account.created_at))}</p>
 
-        ${suspended && account.banned_until
-          ? `<p><strong>Suspended until:</strong> ${escapeHTML(formatDate(account.banned_until))}</p>`
-          : ""
-        }
-
         <div class="account-actions">
+          <button
+            class="details-btn"
+            type="button"
+            data-details-id="${escapeHTML(account.id)}">
+            View Details
+          </button>
+
           ${suspended
             ? `
               <button
@@ -1044,15 +1281,30 @@ function renderAccounts() {
 // LOAD ALL ACCOUNT RECORDS
 async function loadAccounts() {
   const container = document.getElementById("accountsList");
+
   container.innerHTML =
     '<div class="loading">Loading customer and seller accounts...</div>';
 
   try {
-    const result = await adminRequest("/api/admin/accounts");
+    const results = await Promise.all([
+      adminRequest("/api/admin/accounts"),
+      adminRequest("/api/admin/sellers")
+    ]);
 
-    allAccounts = Array.isArray(result.accounts)
-      ? result.accounts
-      : [];
+    const sellerMap = new Map(
+      (results[1].sellers || []).map(function(seller) {
+        return [seller.id, seller];
+      })
+    );
+
+    allAccounts = (results[0].accounts || []).map(function(account) {
+      const seller = sellerMap.get(account.id);
+
+      return {
+        ...account,
+        verified: seller ? seller.verified : false
+      };
+    });
 
     document.getElementById("accountCount").textContent =
       allAccounts.length;
@@ -1097,9 +1349,22 @@ async function loadDashboard() {
       ? sellerData.sellers
       : [];
 
-    allAccounts = Array.isArray(accountData.accounts)
+    const sellerMap = new Map(
+      sellers.map(function(seller) {
+        return [seller.id, seller];
+      })
+    );
+
+    allAccounts = (Array.isArray(accountData.accounts)
       ? accountData.accounts
-      : [];
+      : []).map(function(account) {
+        const seller = sellerMap.get(account.id);
+
+        return {
+          ...account,
+          verified: seller ? seller.verified : false
+        };
+      });
 
     const unread = notifications.filter(function(item) {
       return !item.is_read;
@@ -1335,10 +1600,30 @@ document.getElementById("sellersList").addEventListener(
   }
 );
 
-// SUSPEND OR REACTIVATE CUSTOMER/SELLER
+// VIEW ACCOUNT DETAILS OR CHANGE ACCOUNT STATUS
 document.getElementById("accountsList").addEventListener(
   "click",
   async function(event) {
+    const detailsButton = event.target.closest("[data-details-id]");
+
+    if (detailsButton) {
+      const account = allAccounts.find(function(item) {
+        return item.id === detailsButton.dataset.detailsId;
+      });
+
+      if (!account) {
+        showMessage(
+          dashboardMessage,
+          "Account could not be found. Refresh the dashboard.",
+          "error"
+        );
+        return;
+      }
+
+      showAccountDetails(account);
+      return;
+    }
+
     const button = event.target.closest("[data-account-id]");
     if (!button) return;
 
