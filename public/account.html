@@ -2,46 +2,532 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b35">
-  <title>JickMarket | Account</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;background:#f4f6fa;color:#17233d;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-    .card{background:#fff;width:100%;max-width:460px;padding:32px;border-radius:18px;box-shadow:0 12px 40px #17233d12}
-    .logo{text-align:center;font-size:27px;font-weight:900;letter-spacing:1px;color:#101b35}
-    .logo span{color:#c59a45}
-    .subtitle{text-align:center;color:#718096;margin:9px 0 27px;font-size:14px}
-    h2{font-size:22px;margin:0 0 8px}
-    .intro{color:#718096;font-size:14px;margin-bottom:22px}
-    label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
-    input,select{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:9px;font-size:15px;outline:none;background:white}
-    input:focus,select:focus{border-color:#c59a45}
-    button{width:100%;padding:14px;border:0;border-radius:9px;background:#101b35;color:white;font-size:15px;font-weight:700;margin-top:18px;cursor:pointer}
-    button:disabled{opacity:.6;cursor:wait}
-    .secondary{background:#c59a45;color:#101b35;margin-top:10px}
-    .switch{text-align:center;font-size:14px;color:#64748b;margin-top:20px}
-    .switch a{color:#a77b2e;font-weight:700;text-decoration:none}
-    .message{display:none;margin-top:17px;padding:12px;border-radius:8px;font-size:14px;line-height:1.5}
-    .success{display:block;background:#e9f8ef;color:#17663a}
-    .error{display:block;background:#fff0f0;color:#a52626}
-    .back{text-align:center;margin-top:23px}
-    .back a{color:#64748b;text-decoration:none;font-size:13px}
-    .hidden{display:none}
-    .note{font-size:12px;color:#718096;line-height:1.5;margin-top:15px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>JickMarket | My Account</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#080d16;
+  --surface:#111a28;
+  --surface2:#192538;
+  --gold:#e7b957;
+  --text:#f5f7fb;
+  --muted:#9ba8ba;
+  --border:rgba(255,255,255,.09);
+}
+
+*{box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:85px;
+}
+
+a {text-decoration:none;color:inherit}
+
+.container {
+  width:min(650px,94%);
+  margin:auto;
+}
+
+.header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,13,22,.96);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+
+.header-inner {
+  min-height:65px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo {
+  color:white;
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span {color:var(--gold)}
+
+.logo small {
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.header-link {
+  color:var(--gold);
+  font-size:12px;
+  font-weight:700;
+}
+
+main {padding:20px 0}
+
+.profile-card {
+  background:linear-gradient(135deg,#26364e,#131e2e 70%);
+  border:1px solid rgba(231,185,87,.23);
+  border-radius:17px;
+  padding:23px 18px;
+  position:relative;
+  overflow:hidden;
+}
+
+.profile-card:after {
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:-75px;
+  top:-80px;
+  border-radius:50%;
+  background:rgba(231,185,87,.09);
+}
+
+.profile-top {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  position:relative;
+  z-index:1;
+}
+
+.avatar {
+  width:67px;
+  height:67px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,#e7b957,#91621c);
+  color:#17130b;
+  display:grid;
+  place-items:center;
+  font-size:25px;
+  font-weight:900;
+  border:3px solid rgba(255,255,255,.2);
+}
+
+.profile-info {min-width:0}
+
+.profile-info h1 {
+  margin:0 0 7px;
+  font-size:19px;
+  overflow-wrap:anywhere;
+}
+
+.profile-info p {
+  color:#c0cbd9;
+  font-size:11px;
+  margin:4px 0;
+  overflow-wrap:anywhere;
+}
+
+.member-badge {
+  display:inline-block;
+  background:rgba(231,185,87,.15);
+  border:1px solid rgba(231,185,87,.3);
+  color:var(--gold);
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:9px;
+  font-weight:800;
+}
+
+.profile-actions {
+  display:flex;
+  gap:9px;
+  margin-top:20px;
+  position:relative;
+  z-index:1;
+}
+
+.profile-actions a {
+  flex:1;
+  text-align:center;
+  padding:11px 8px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.edit-button {
+  background:var(--gold);
+  color:#17130b;
+}
+
+.dashboard-button {
+  background:rgba(255,255,255,.09);
+  border:1px solid var(--border);
+  color:white;
+}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:25px 0 12px;
+}
+
+.section-title h2 {
+  margin:0;
+  font-size:15px;
+}
+
+.section-title span {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.stat-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px 8px;
+  text-align:center;
+}
+
+.stat-icon {
+  font-size:21px;
+  color:var(--gold);
+}
+
+.stat-number {
+  display:block;
+  font-size:20px;
+  font-weight:900;
+  margin:8px 0 4px;
+}
+
+.stat-label {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.promo-card {
+  margin-top:20px;
+  padding:18px;
+  border-radius:13px;
+  background:linear-gradient(115deg,#3b2b17,#1b2535);
+  border:1px solid rgba(231,185,87,.2);
+}
+
+.promo-card .eyebrow {
+  color:var(--gold);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.promo-card h3 {
+  margin:9px 0 6px;
+  font-size:17px;
+}
+
+.promo-card p {
+  color:#c0cad7;
+  font-size:11px;
+  line-height:1.6;
+  margin:0;
+}
+
+.promo-card a {
+  display:inline-block;
+  margin-top:13px;
+  background:var(--gold);
+  color:#17130b;
+  border-radius:8px;
+  padding:10px 13px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.menu-list {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+  overflow:hidden;
+}
+
+.menu-item {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px 13px;
+  border-bottom:1px solid var(--border);
+  min-height:62px;
+}
+
+.menu-item:last-child {border-bottom:0}
+
+.menu-icon {
+  width:37px;
+  height:37px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--gold);
+  font-size:19px;
+}
+
+.menu-text {
+  flex:1;
+  min-width:0;
+}
+
+.menu-text strong {
+  display:block;
+  font-size:12px;
+  margin-bottom:4px;
+}
+
+.menu-text small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.menu-arrow {
+  color:#77859a;
+  font-size:19px;
+}
+
+.menu-item.logout .menu-icon {
+  color:#ff7777;
+}
+
+.menu-item.logout strong {color:#ff8989}
+
+.menu-item button {
+  background:none;
+  border:0;
+  color:inherit;
+  font:inherit;
+  text-align:left;
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:0;
+  cursor:pointer;
+}
+
+.message {
+  display:none;
+  margin:15px 0;
+  padding:12px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.message.success {
+  display:block;
+  background:#153824;
+  color:#9ce6b4;
+}
+
+.message.error {
+  display:block;
+  background:#401c24;
+  color:#ffb0b0;
+}
+
+/* LOGIN AND REGISTER */
+
+.auth-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:23px 18px;
+}
+
+.auth-card h1 {
+  font-size:22px;
+  margin:0 0 7px;
+}
+
+.auth-intro {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+label {
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  margin:15px 0 7px;
+}
+
+input,select {
+  width:100%;
+  padding:13px;
+  background:#0b1320;
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+input:focus,select:focus {
+  border-color:var(--gold);
+}
+
+button.primary {
+  width:100%;
+  border:0;
+  border-radius:9px;
+  background:var(--gold);
+  color:#17130b;
+  font-size:14px;
+  font-weight:900;
+  padding:14px;
+  margin-top:19px;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.switch {
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+  margin-top:19px;
+}
+
+.switch a {
+  color:var(--gold);
+  font-weight:800;
+}
+
+.hidden {display:none!important}
+
+.auth-note {
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin-top:17px;
+}
+
+.bottom-navigation {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:68px;
+  background:rgba(12,19,30,.98);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:9999;
+  padding:7px 5px;
+  padding-bottom:max(7px,env(safe-area-inset-bottom));
+  box-shadow:0 -5px 20px rgba(0,0,0,.35);
+  backdrop-filter:blur(15px);
+}
+
+.bottom-navigation a {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#8995a8;
+  font-size:10px;
+  font-weight:600;
+}
+
+.bottom-navigation a.active {color:var(--gold)}
+
+.nav-icon {
+  font-size:21px;
+  line-height:1.2;
+}
+
+.bottom-navigation a.sell-nav .nav-icon {
+  background:var(--gold);
+  color:#17130b;
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  margin-top:-17px;
+}
+
+.footer-note {
+  text-align:center;
+  color:#718096;
+  font-size:10px;
+  padding:23px 0 5px;
+}
+
+@media(min-width:650px) {
+  .bottom-navigation {
+    max-width:520px;
+    left:50%;
+    transform:translateX(-50%);
+    border:1px solid var(--border);
+    border-radius:16px 16px 0 0;
+  }
+}
+</style>
 </head>
+
 <body>
 
-<div class="card">
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      JICK<span>MARKET</span>
+      <small>GHANA'S MARKETPLACE</small>
+    </a>
+    <a href="index.html" class="header-link">← Marketplace</a>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- SIGN IN AND REGISTRATION -->
+
+<div id="authArea" class="auth-card hidden">
+
   <div class="logo">JICK<span>MARKET</span></div>
-  <p class="subtitle">Ghana's all-in-one marketplace</p>
 
   <div id="registerSection">
-    <h2>Create your account</h2>
-    <p class="intro">Join JickMarket as a customer or seller.</p>
+    <h1>Create your account</h1>
+    <p class="auth-intro">Join JickMarket as a customer or seller.</p>
 
     <form id="registerForm">
       <label for="fullName">Full name</label>
@@ -62,15 +548,15 @@
         <option value="seller">Seller — I want to sell</option>
       </select>
 
-      <button id="registerButton" type="submit">Create account</button>
+      <button class="primary" id="registerButton" type="submit">Create account</button>
     </form>
 
     <p class="switch">Already have an account? <a href="#" id="showLogin">Sign in</a></p>
   </div>
 
   <div id="loginSection" class="hidden">
-    <h2>Welcome back</h2>
-    <p class="intro">Sign in to your JickMarket account.</p>
+    <h1>Welcome back</h1>
+    <p class="auth-intro">Sign in to your JickMarket account.</p>
 
     <form id="loginForm">
       <label for="loginEmail">Email address</label>
@@ -79,28 +565,204 @@
       <label for="loginPassword">Password</label>
       <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Your password">
 
-      <button id="loginButton" type="submit">Sign in</button>
+      <button class="primary" id="loginButton" type="submit">Sign in</button>
     </form>
 
     <p class="switch">New to JickMarket? <a href="#" id="showRegister">Create account</a></p>
   </div>
 
-  <div id="accountSection" class="hidden">
-    <h2>You're signed in!</h2>
-    <p class="intro" id="accountDetails"></p>
-    <p class="note">Your account has been created. Marketplace dashboard features will be added next.</p>
-    <button id="logoutButton" type="button">Sign out</button>
+  <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+
+  <p class="auth-note">
+    Always verify sellers, products and payment details before making a deal.
+  </p>
+</div>
+
+<!-- ACCOUNT DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+  <section class="profile-card">
+    <div class="profile-top">
+      <div class="avatar" id="avatar">J</div>
+
+      <div class="profile-info">
+        <h1 id="profileName">Welcome to JickMarket</h1>
+        <p id="profileEmail">Loading account...</p>
+        <p id="profilePhone"></p>
+        <span class="member-badge" id="accountBadge">JICKMARKET MEMBER</span>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <a href="seller-dashboard.html" class="edit-button">＋ My Dashboard</a>
+      <a href="#accountSettings" class="dashboard-button">Account Settings</a>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>My Overview</h2>
+    <span>ACCOUNT SUMMARY</span>
   </div>
 
-  <div id="message" class="message" role="status" aria-live="polite"></div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">▣</div>
+      <strong class="stat-number" id="listingCount">—</strong>
+      <span class="stat-label">My Listings</span>
+    </div>
 
-  <p class="note">By creating an account, you agree to use JickMarket responsibly. Always verify sellers, products and payment details before making a deal.</p>
+    <div class="stat-card">
+      <div class="stat-icon">♡</div>
+      <strong class="stat-number" id="favouriteCount">0</strong>
+      <span class="stat-label">Favourites</span>
+    </div>
 
-  <div class="back"><a href="/">← Back to JickMarket homepage</a></div>
+    <div class="stat-card">
+      <div class="stat-icon">♧</div>
+      <strong class="stat-number">—</strong>
+      <span class="stat-label">Rewards</span>
+    </div>
+  </div>
+
+  <section class="promo-card">
+    <span class="eyebrow">JICKMARKET COMMUNITY</span>
+    <h3>Discover more opportunities</h3>
+    <p>Explore new products, connect with sellers and discover opportunities across Ghana.</p>
+    <a href="index.html">Explore Marketplace →</a>
+  </section>
+
+  <div class="section-title">
+    <h2>My Marketplace</h2>
+    <span>YOUR ACTIVITY</span>
+  </div>
+
+  <div class="menu-list">
+
+    <a href="seller-dashboard.html" class="menu-item">
+      <span class="menu-icon">▣</span>
+      <span class="menu-text">
+        <strong>My Listings</strong>
+        <small>Manage your products and services</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <a href="favourites.html" class="menu-item">
+      <span class="menu-icon">♡</span>
+      <span class="menu-text">
+        <strong>My Favourites</strong>
+        <small>View your saved marketplace listings</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <a href="notifications.html" class="menu-item">
+      <span class="menu-icon">♧</span>
+      <span class="menu-text">
+        <strong>Notifications</strong>
+        <small>View your alerts and updates</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <a href="index.html#featured" class="menu-item">
+      <span class="menu-icon">⌕</span>
+      <span class="menu-text">
+        <strong>Discover Listings</strong>
+        <small>Explore products and opportunities</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+  </div>
+
+  <div class="section-title" id="accountSettings">
+    <h2>Account & Support</h2>
+    <span>SETTINGS</span>
+  </div>
+
+  <div class="menu-list">
+
+    <a href="seller-dashboard.html" class="menu-item">
+      <span class="menu-icon">⚙</span>
+      <span class="menu-text">
+        <strong>Manage Account</strong>
+        <small>Open your account dashboard</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <a href="index.html#how" class="menu-item">
+      <span class="menu-icon">?</span>
+      <span class="menu-text">
+        <strong>Help & How It Works</strong>
+        <small>Learn how to use JickMarket</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <a href="index.html" class="menu-item">
+      <span class="menu-icon">⌂</span>
+      <span class="menu-text">
+        <strong>Back to Marketplace</strong>
+        <small>Continue discovering listings</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </a>
+
+    <button type="button" class="menu-item logout" id="logoutButton">
+      <span class="menu-icon">↪</span>
+      <span class="menu-text">
+        <strong>Sign Out</strong>
+        <small>Sign out of your JickMarket account</small>
+      </span>
+      <span class="menu-arrow">›</span>
+    </button>
+
+  </div>
+
+  <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
+
 </div>
+
+<div class="footer-note">
+  © <span id="year"></span> JickMarket Ghana. Discover. Connect. Trade.
+</div>
+
+</main>
+
+<nav class="bottom-navigation" aria-label="Customer navigation">
+  <a href="index.html">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </a>
+
+  <a href="favourites.html">
+    <span class="nav-icon">♡</span>
+    <span>Favourites</span>
+  </a>
+
+  <a href="seller-dashboard.html" class="sell-nav">
+    <span class="nav-icon">＋</span>
+    <span>Sell</span>
+  </a>
+
+  <a href="notifications.html">
+    <span class="nav-icon">♧</span>
+    <span>Alerts</span>
+  </a>
+
+  <a href="account.html" class="active">
+    <span class="nav-icon">♙</span>
+    <span>Account</span>
+  </a>
+</nav>
 
 <script>
 (() => {
+  "use strict";
+
   const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
   const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
 
@@ -109,42 +771,161 @@
     SUPABASE_KEY
   );
 
+  const authArea = document.getElementById("authArea");
+  const dashboard = document.getElementById("dashboard");
+
   const registerSection = document.getElementById("registerSection");
   const loginSection = document.getElementById("loginSection");
-  const accountSection = document.getElementById("accountSection");
-  const message = document.getElementById("message");
 
-  function showMessage(text, type) {
-    message.textContent = text;
-    message.className = "message " + type;
+  const authMessage = document.getElementById("authMessage");
+  const dashboardMessage = document.getElementById("dashboardMessage");
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  function showAuthMessage(text, type) {
+    authMessage.textContent = text;
+    authMessage.className = "message " + type;
   }
 
-  function clearMessage() {
-    message.textContent = "";
-    message.className = "message";
+  function showDashboardMessage(text, type) {
+    dashboardMessage.textContent = text;
+    dashboardMessage.className = "message " + type;
   }
 
-  function showSection(section) {
+  function clearAuthMessage() {
+    authMessage.textContent = "";
+    authMessage.className = "message";
+  }
+
+  function showLogin() {
     registerSection.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+    clearAuthMessage();
+  }
+
+  function showRegister() {
     loginSection.classList.add("hidden");
-    accountSection.classList.add("hidden");
-    section.classList.remove("hidden");
-    clearMessage();
+    registerSection.classList.remove("hidden");
+    clearAuthMessage();
   }
 
   document.getElementById("showLogin").addEventListener("click", event => {
     event.preventDefault();
-    showSection(loginSection);
+    showLogin();
   });
 
   document.getElementById("showRegister").addEventListener("click", event => {
     event.preventDefault();
-    showSection(registerSection);
+    showRegister();
   });
+
+  function getInitials(name, email) {
+    const value = (name || email || "J").trim();
+
+    const parts = value.split(/\s+/).filter(Boolean);
+
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    return value.substring(0, 2).toUpperCase();
+  }
+
+  function getFavouriteCount() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("jickmarket_favourites") || "[]"
+      );
+
+      return Array.isArray(saved) ? saved.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  async function loadDashboard(user) {
+    authArea.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    const metadata = user.user_metadata || {};
+
+    let fullName = metadata.full_name || "JickMarket Member";
+    let phone = metadata.phone || "";
+    let accountType = metadata.account_type || "customer";
+
+    document.getElementById("profileName").textContent = fullName;
+    document.getElementById("profileEmail").textContent = user.email || "";
+    document.getElementById("profilePhone").textContent = phone
+      ? "Phone: " + phone
+      : "";
+
+    document.getElementById("avatar").textContent =
+      getInitials(fullName, user.email);
+
+    document.getElementById("accountBadge").textContent =
+      accountType.toUpperCase() + " ACCOUNT";
+
+    document.getElementById("favouriteCount").textContent =
+      getFavouriteCount();
+
+    document.getElementById("listingCount").textContent =
+      accountType === "seller" ? "..." : "0";
+
+    if (accountType === "seller") {
+      const { count, error } = await client
+        .from("listings")
+        .select("id", { count: "exact", head: true })
+        .eq("seller_id", user.id);
+
+      if (!error) {
+        document.getElementById("listingCount").textContent =
+          count ?? 0;
+      } else {
+        document.getElementById("listingCount").textContent = "—";
+      }
+    }
+
+    // Load the latest profile information from Supabase.
+    const { data: profile, error: profileError } = await client
+      .from("profiles")
+      .select("full_name, phone, account_type")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!profileError && profile) {
+      fullName = profile.full_name || fullName;
+      phone = profile.phone || phone;
+      accountType = profile.account_type || accountType;
+
+      document.getElementById("profileName").textContent = fullName;
+      document.getElementById("profilePhone").textContent = phone
+        ? "Phone: " + phone
+        : "";
+
+      document.getElementById("avatar").textContent =
+        getInitials(fullName, user.email);
+
+      document.getElementById("accountBadge").textContent =
+        accountType.toUpperCase() + " ACCOUNT";
+
+      if (accountType === "customer") {
+        document.getElementById("listingCount").textContent = "0";
+      } else {
+        const { count, error } = await client
+          .from("listings")
+          .select("id", { count: "exact", head: true })
+          .eq("seller_id", user.id);
+
+        document.getElementById("listingCount").textContent =
+          error ? "—" : (count ?? 0);
+      }
+    }
+  }
 
   document.getElementById("registerForm").addEventListener("submit", async event => {
     event.preventDefault();
-    clearMessage();
+    clearAuthMessage();
 
     const button = document.getElementById("registerButton");
     button.disabled = true;
@@ -172,22 +953,23 @@
 
       if (error) throw error;
 
+      document.getElementById("registerForm").reset();
+
       if (data.session) {
-        showSection(accountSection);
-        document.getElementById("accountDetails").textContent =
-          "Signed in as " + (data.user.email || email);
+        await loadDashboard(data.user);
       } else {
-        showSection(loginSection);
-        showMessage(
-          "Account created! Please check your email and confirm your address before signing in.",
+        showLogin();
+        showAuthMessage(
+          "Account created successfully! Please check your email and confirm your address before signing in.",
           "success"
         );
       }
 
-      document.getElementById("registerForm").reset();
-
     } catch (error) {
-      showMessage(error.message || "Registration failed. Please try again.", "error");
+      showAuthMessage(
+        error.message || "Registration failed. Please try again.",
+        "error"
+      );
     } finally {
       button.disabled = false;
       button.textContent = "Create account";
@@ -196,7 +978,7 @@
 
   document.getElementById("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
-    clearMessage();
+    clearAuthMessage();
 
     const button = document.getElementById("loginButton");
     button.disabled = true;
@@ -213,12 +995,14 @@
 
       if (error) throw error;
 
-      showSection(accountSection);
-      document.getElementById("accountDetails").textContent =
-        "Signed in as " + data.user.email;
+      document.getElementById("loginForm").reset();
+      await loadDashboard(data.user);
 
     } catch (error) {
-      showMessage(error.message || "Sign in failed. Please try again.", "error");
+      showAuthMessage(
+        error.message || "Sign in failed. Please try again.",
+        "error"
+      );
     } finally {
       button.disabled = false;
       button.textContent = "Sign in";
@@ -226,34 +1010,51 @@
   });
 
   document.getElementById("logoutButton").addEventListener("click", async () => {
+    const button = document.getElementById("logoutButton");
+    button.disabled = true;
+
     const { error } = await client.auth.signOut();
 
+    button.disabled = false;
+
     if (error) {
-      showMessage(error.message, "error");
+      showDashboardMessage(error.message, "error");
       return;
     }
 
-    document.getElementById("loginForm").reset();
-    showSection(loginSection);
-    showMessage("You have signed out successfully.", "success");
+    dashboard.classList.add("hidden");
+    authArea.classList.remove("hidden");
+    showLogin();
+    showAuthMessage("You have signed out successfully.", "success");
   });
 
   async function checkExistingSession() {
     const { data, error } = await client.auth.getSession();
 
     if (error) {
-      showMessage(error.message, "error");
+      authArea.classList.remove("hidden");
+      showAuthMessage(error.message, "error");
       return;
     }
 
     if (data.session) {
-      showSection(accountSection);
-      document.getElementById("accountDetails").textContent =
-        "Signed in as " + data.session.user.email;
+      await loadDashboard(data.session.user);
+    } else {
+      authArea.classList.remove("hidden");
+      showRegister();
     }
   }
 
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      dashboard.classList.add("hidden");
+      authArea.classList.remove("hidden");
+      showLogin();
+    }
+  });
+
   checkExistingSession();
+
 })();
 </script>
 
