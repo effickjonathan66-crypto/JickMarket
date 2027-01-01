@@ -7,11 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const searchForm = document.getElementById("searchForm");
   const searchInput = document.getElementById("searchInput");
-  const listingGrid = document.getElementById("listingGrid");
-  const categoryButtons = document.querySelectorAll(".category-card");
-  const noResults = document.getElementById("noResults");
-  const menuBtn = document.getElementById("menuBtn");
-  const nav = document.getElementById("mainNav");
+  const searchResults = document.getElementById("searchResults");
+  const searchGrid = document.getElementById("searchGrid");
+  const searchResultText = document.getElementById("searchResultText");
+  const emptyMessage = document.getElementById("emptyMessage");
+  const categoryTabs = document.querySelectorAll("[data-category]");
   const year = document.getElementById("year");
 
   let allListings = [];
@@ -19,9 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
   let verifiedSellers = new Set();
   let selectedCategory = "all";
 
-  if (year) {
-    year.textContent = new Date().getFullYear();
-  }
+  if (year) year.textContent = new Date().getFullYear();
+
+  const rows = {
+    latest: document.getElementById("latestRow"),
+    gold: document.getElementById("goldRow"),
+    property: document.getElementById("propertyRow"),
+    vehicle: document.getElementById("vehicleRow"),
+    electronics: document.getElementById("electronicsRow"),
+    services: document.getElementById("servicesRow")
+  };
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -35,14 +42,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatPrice(price, priceType) {
     if (price === null || price === undefined || price === "") {
-      return "Contact seller for price";
+      return "Contact seller";
     }
 
     const amount = Number(price);
 
-    if (!Number.isFinite(amount)) {
-      return "Contact seller for price";
-    }
+    if (!Number.isFinite(amount)) return "Contact seller";
 
     const formatted = "GH₵ " + amount.toLocaleString("en-GH");
 
@@ -51,189 +56,257 @@ document.addEventListener("DOMContentLoaded", () => {
       : formatted;
   }
 
-  function categoryClass(category) {
-    const value = String(category || "").toLowerCase();
-
-    if (value.includes("gold")) return "gold-visual";
-    if (value.includes("estate")) return "property-visual";
-    if (value.includes("vehicle")) return "vehicle-visual";
-    if (value.includes("professional")) return "service-visual";
-
-    return "property-visual";
+  function getCategory(listing) {
+    return String(listing.category || "").trim().toLowerCase();
   }
 
-  function getVerifiedBadge(sellerId) {
-    if (!sellerId || !verifiedSellers.has(sellerId)) {
-      return "";
-    }
-
-    return `
-      <span style="
-        display:inline-flex;
-        align-items:center;
-        gap:5px;
-        margin:5px 0 10px;
-        padding:5px 10px;
-        border-radius:20px;
-        background:#e8f2ff;
-        color:#0866d6;
-        border:1px solid #b7d5ff;
-        font-size:12px;
-        font-weight:700;
-      ">
-        <span style="
-          display:inline-grid;
-          place-items:center;
-          width:16px;
-          height:16px;
-          border-radius:50%;
-          background:#0866d6;
-          color:white;
-          font-size:11px;
-        ">✓</span>
-        Verified Seller
-      </span>
-    `;
+  function categoryMatches(listing, category) {
+    return getCategory(listing) === String(category).trim().toLowerCase();
   }
 
   function getSellerRating(sellerId) {
     const rating = sellerRatings[sellerId];
 
-    if (!rating || rating.count === 0) {
-      return `
-        <p class="seller-card-rating">
-          ⭐ No reviews yet
-        </p>
-      `;
-    }
+    if (!rating || !rating.count) return "";
 
     const average = rating.total / rating.count;
-    const rounded = Math.round(average);
-    const stars = "★".repeat(rounded) + "☆".repeat(5 - rounded);
+    const stars = "★".repeat(Math.round(average)) +
+      "☆".repeat(5 - Math.round(average));
 
     return `
-      <p class="seller-card-rating"
-         style="margin:10px 0;color:#b8860b;font-weight:bold;">
-        ${stars}
-        ${average.toFixed(1)} / 5
-        <span style="color:#666;font-weight:normal;">
-          (${rating.count} ${rating.count === 1 ? "review" : "reviews"})
-        </span>
+      <p class="listing-rating">
+        ${stars} ${average.toFixed(1)} (${rating.count})
       </p>
     `;
   }
 
-  function renderListings() {
-    if (!listingGrid) return;
+  function getVerifiedBadge(sellerId) {
+    if (!sellerId || !verifiedSellers.has(sellerId)) return "";
 
-    const searchTerm = searchInput
+    return `<p class="verified-mini">✓ Verified Seller</p>`;
+  }
+
+  function getListingImage(listing) {
+    const images = Array.isArray(listing.image_urls)
+      ? listing.image_urls
+      : [];
+
+    const validImage = images.find(url =>
+      typeof url === "string" && /^https:\/\//i.test(url)
+    );
+
+    if (validImage) return validImage;
+
+    if (listing.image_url &&
+        /^https:\/\//i.test(listing.image_url)) {
+      return listing.image_url;
+    }
+
+    return "";
+  }
+
+  function getPlaceholder(category) {
+    const value = String(category || "").toLowerCase();
+
+    if (value.includes("gold")) return "◇";
+    if (value.includes("estate")) return "⌂";
+    if (value.includes("vehicle")) return "▰";
+    if (value.includes("electronic")) return "▣";
+    if (value.includes("fashion")) return "◇";
+    if (value.includes("agriculture")) return "♧";
+    if (value.includes("professional")) return "⚒";
+    if (value.includes("business")) return "▤";
+
+    return "✦";
+  }
+
+  function createCard(listing) {
+    const title = escapeHTML(listing.title || "Marketplace listing");
+    const category = escapeHTML(listing.category || "Other");
+    const location = escapeHTML(listing.location || "Ghana");
+    const price = escapeHTML(
+      formatPrice(listing.price, listing.price_type)
+    );
+    const image = getListingImage(listing);
+    const detailsURL =
+      "listing-details.html?id=" + encodeURIComponent(listing.id);
+
+    const imageContent = image
+      ? `<img src="${escapeHTML(image)}"
+              alt="${title}"
+              loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+         <div class="image-placeholder" style="display:none">
+           ${getPlaceholder(category)}
+         </div>`
+      : `<div class="image-placeholder">${getPlaceholder(category)}</div>`;
+
+    return `
+      <article class="listing-card">
+        <a href="${detailsURL}" aria-label="View ${title}">
+          <div class="listing-image">
+            ${imageContent}
+            <span class="listing-tag">${category}</span>
+          </div>
+        </a>
+
+        <div class="listing-info">
+          <h3>${title}</h3>
+          <p class="listing-price">${price}</p>
+          <p class="listing-location">📍 ${location}</p>
+          ${getVerifiedBadge(listing.seller_id)}
+          ${getSellerRating(listing.seller_id)}
+          <a class="view-link" href="${detailsURL}">View Details →</a>
+        </div>
+      </article>
+    `;
+  }
+
+  function fillRow(element, listings, emptyText) {
+    if (!element) return;
+
+    if (!listings.length) {
+      element.innerHTML =
+        `<p class="no-row-items">${escapeHTML(emptyText)}</p>`;
+      return;
+    }
+
+    element.innerHTML = listings.map(createCard).join("");
+  }
+
+  function updateFeaturedBanner() {
+    const banner = document.getElementById("featuredBanner");
+    const title = document.getElementById("bannerTitle");
+    const description = document.getElementById("bannerDescription");
+    const label = document.getElementById("bannerLabel");
+    const button = document.getElementById("bannerButton");
+
+    if (!banner || !title || !description) return;
+
+    const featured = allListings.find(listing => getListingImage(listing));
+
+    if (!featured) {
+      banner.classList.remove("has-image");
+      banner.style.backgroundImage = "";
+      title.textContent = "Discover something great in Ghana.";
+      description.textContent =
+        "Explore products, properties, vehicles and services from sellers across Ghana.";
+      label.textContent = "JICKMARKET FEATURED";
+      button.textContent = "Explore marketplace →";
+      button.href = "#latest";
+      return;
+    }
+
+    const image = getListingImage(featured);
+
+    banner.classList.add("has-image");
+    banner.style.backgroundImage =
+      `url("${image.replace(/["\\]/g, "")}")`;
+
+    title.textContent = featured.title || "Featured on JickMarket";
+    description.textContent =
+      `${featured.category || "Marketplace"} · ${featured.location || "Ghana"} · ${formatPrice(featured.price, featured.price_type)}`;
+
+    label.textContent = "FEATURED LISTING";
+    button.textContent = "View listing →";
+    button.href =
+      "listing-details.html?id=" + encodeURIComponent(featured.id);
+  }
+
+  function renderHomeRows() {
+    fillRow(rows.latest, allListings.slice(0, 20), "No listings available yet.");
+
+    fillRow(
+      rows.gold,
+      allListings.filter(item => categoryMatches(item, "Gold & Jewellery")),
+      "No Gold & Jewellery listings yet."
+    );
+
+    fillRow(
+      rows.property,
+      allListings.filter(item => categoryMatches(item, "Real Estate")),
+      "No property listings yet."
+    );
+
+    fillRow(
+      rows.vehicle,
+      allListings.filter(item => categoryMatches(item, "Vehicles")),
+      "No vehicle listings yet."
+    );
+
+    fillRow(
+      rows.electronics,
+      allListings.filter(item =>
+        categoryMatches(item, "Electronics") ||
+        categoryMatches(item, "Fashion")
+      ),
+      "No electronics or fashion listings yet."
+    );
+
+    fillRow(
+      rows.services,
+      allListings.filter(item =>
+        ["Business", "Professionals", "Events", "Other Services", "Agriculture"]
+          .some(category => categoryMatches(item, category))
+      ),
+      "No business or service listings yet."
+    );
+  }
+
+  function runSearch() {
+    const term = searchInput
       ? searchInput.value.trim().toLowerCase()
       : "";
 
     const filtered = allListings.filter(listing => {
-      const category = String(listing.category || "").toLowerCase();
-
-      const searchableText = [
+      const searchable = [
         listing.title,
         listing.category,
         listing.description,
         listing.location
       ].join(" ").toLowerCase();
 
+      const matchesTerm = !term || searchable.includes(term);
       const matchesCategory =
         selectedCategory === "all" ||
-        category === selectedCategory.toLowerCase();
+        categoryMatches(listing, selectedCategory);
 
-      const matchesSearch =
-        !searchTerm || searchableText.includes(searchTerm);
-
-      return matchesCategory && matchesSearch;
+      return matchesTerm && matchesCategory;
     });
 
-    listingGrid.innerHTML = filtered.map(listing => {
-      const title = escapeHTML(listing.title);
-      const category = escapeHTML(listing.category);
-      const description = escapeHTML(listing.description);
-      const location = escapeHTML(listing.location);
-      const price = escapeHTML(
-        formatPrice(listing.price, listing.price_type)
+    searchResults.classList.add("show");
+
+    searchGrid.innerHTML = filtered.map(createCard).join("");
+
+    searchResultText.textContent =
+      `${filtered.length} listing${filtered.length === 1 ? "" : "s"} found`;
+
+    emptyMessage.style.display = filtered.length ? "none" : "block";
+
+    searchResults.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  function showHome() {
+    selectedCategory = "all";
+
+    categoryTabs.forEach(tab => {
+      tab.classList.toggle(
+        "active",
+        tab.dataset.category === "all"
       );
+    });
 
-      const detailsURL =
-        "listing-details.html?id=" +
-        encodeURIComponent(listing.id);
+    searchResults.classList.remove("show");
 
-      const images = Array.isArray(listing.image_urls)
-        ? listing.image_urls
-        : [];
+    if (searchInput) searchInput.value = "";
 
-      const image = images.find(url =>
-        typeof url === "string" &&
-        /^https:\/\//i.test(url)
-      );
-
-      const visual = image
-        ? `<img src="${escapeHTML(image)}"
-             alt="${title}"
-             loading="lazy"
-             style="width:100%;height:100%;min-height:175px;object-fit:cover;">`
-        : `<span class="visual-symbol">✦</span>`;
-
-      const sellerRating = getSellerRating(listing.seller_id);
-      const verifiedBadge = getVerifiedBadge(listing.seller_id);
-
-      return `
-        <article class="listing-card"
-                 data-category="${category}">
-
-          <div class="listing-visual ${categoryClass(listing.category)}">
-            <span class="visual-label">${category}</span>
-            ${visual}
-          </div>
-
-          <div class="listing-info">
-            <span class="listing-type">${category}</span>
-
-            <h3>${title}</h3>
-
-            ${verifiedBadge}
-
-            ${sellerRating}
-
-            <p>${description}</p>
-
-            <p><strong>${price}</strong></p>
-
-            <p>📍 ${location}</p>
-
-            <a
-              href="${detailsURL}"
-              class="listing-details-link"
-              style="
-                display:inline-block;
-                margin-top:12px;
-                padding:11px 18px;
-                background:#14243a;
-                color:#ffffff;
-                border-radius:6px;
-                text-decoration:none;
-                font-weight:bold;
-              "
-            >
-              View Details →
-            </a>
-          </div>
-
-        </article>
-      `;
-    }).join("");
-
-    if (noResults) {
-      noResults.hidden = filtered.length > 0;
-      noResults.textContent = allListings.length === 0
-        ? "No approved listings are available yet. Please check again later."
-        : "No matching listings found. Try another search.";
-    }
+    document.getElementById("latest").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   }
 
   async function loadSellerRatings() {
@@ -249,12 +322,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       );
 
-      if (!response.ok) {
-        throw new Error("Could not load seller ratings.");
-      }
+      if (!response.ok) throw new Error("Could not load seller ratings.");
 
       const reviews = await response.json();
-
       sellerRatings = {};
 
       reviews.forEach(review => {
@@ -278,7 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
     } catch (error) {
-      console.error("JickMarket seller ratings error:", error);
+      console.error("JickMarket ratings error:", error);
     }
   }
 
@@ -296,9 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       if (!response.ok) {
-        throw new Error(
-          "Could not load verified sellers: " + response.status
-        );
+        throw new Error("Could not load seller verification status.");
       }
 
       const sellers = await response.json();
@@ -310,16 +378,16 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
     } catch (error) {
-      console.error("JickMarket verification loading error:", error);
+      console.error("JickMarket verification error:", error);
       verifiedSellers = new Set();
     }
   }
 
   async function loadListings() {
-    if (!listingGrid) return;
-
-    listingGrid.innerHTML =
-      "<p>Loading marketplace listings...</p>";
+    if (rows.latest) {
+      rows.latest.innerHTML =
+        '<p class="no-row-items">Loading marketplace listings...</p>';
+    }
 
     try {
       const response = await fetch(
@@ -327,7 +395,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "?select=id,seller_id,title,category,description,price,price_type,location,image_urls,created_at" +
         "&status=eq.active" +
         "&order=created_at.desc" +
-        "&limit=60",
+        "&limit=100",
         {
           headers: {
             apikey: SUPABASE_KEY,
@@ -348,98 +416,133 @@ document.addEventListener("DOMContentLoaded", () => {
         loadVerifiedSellers()
       ]);
 
-      renderListings();
+      updateFeaturedBanner();
+      renderHomeRows();
 
     } catch (error) {
       console.error("JickMarket listing error:", error);
 
-      listingGrid.innerHTML =
-        "<p>Marketplace listings could not load. Please refresh the page.</p>";
+      Object.values(rows).forEach(row => {
+        if (row) {
+          row.innerHTML =
+            '<p class="no-row-items">Listings could not load. Please refresh.</p>';
+        }
+      });
     }
   }
-
-  categoryButtons.forEach(button => {
-    button.addEventListener("click", () => {
-      selectedCategory = button.dataset.category || "all";
-
-      categoryButtons.forEach(item => {
-        const active = item === button;
-
-        item.classList.toggle("active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
-
-      renderListings();
-
-      document.getElementById("featured")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
-  });
 
   if (searchForm) {
     searchForm.addEventListener("submit", event => {
       event.preventDefault();
-      renderListings();
-
-      document.getElementById("featured")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+      runSearch();
     });
   }
 
   if (searchInput) {
-    searchInput.addEventListener("input", renderListings);
+    searchInput.addEventListener("input", () => {
+      if (searchInput.value.trim()) {
+        runSearchWithoutScrolling();
+      } else {
+        searchResults.classList.remove("show");
+      }
+    });
   }
 
-  document.querySelectorAll("[data-search]").forEach(link => {
-    link.addEventListener("click", () => {
-      if (searchInput) {
-        searchInput.value = link.dataset.search || "";
-        selectedCategory = "all";
+  function runSearchWithoutScrolling() {
+    const term = searchInput.value.trim().toLowerCase();
 
-        categoryButtons.forEach(button => {
-          const active = button.dataset.category === "all";
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-pressed", String(active));
+    const filtered = allListings.filter(listing => {
+      const searchable = [
+        listing.title,
+        listing.category,
+        listing.description,
+        listing.location
+      ].join(" ").toLowerCase();
+
+      return searchable.includes(term) &&
+        (selectedCategory === "all" ||
+         categoryMatches(listing, selectedCategory));
+    });
+
+    searchResults.classList.add("show");
+    searchGrid.innerHTML = filtered.map(createCard).join("");
+    searchResultText.textContent =
+      `${filtered.length} matching listing${filtered.length === 1 ? "" : "s"}`;
+    emptyMessage.style.display = filtered.length ? "none" : "block";
+  }
+
+  categoryTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      selectedCategory = tab.dataset.category || "all";
+
+      categoryTabs.forEach(item => {
+        item.classList.toggle("active", item === tab);
+      });
+
+      if (selectedCategory === "all" && !searchInput.value.trim()) {
+        searchResults.classList.remove("show");
+        document.getElementById("latest").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
         });
-
-        renderListings();
+      } else {
+        runSearch();
       }
     });
   });
 
-  if (menuBtn && nav) {
-    menuBtn.addEventListener("click", () => {
-      const isOpen = nav.classList.toggle("open");
+  document.querySelectorAll("[data-shortcut]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      selectedCategory = link.dataset.shortcut;
 
-      menuBtn.setAttribute("aria-expanded", String(isOpen));
-      menuBtn.setAttribute(
-        "aria-label",
-        isOpen ? "Close navigation" : "Open navigation"
-      );
-
-      menuBtn.textContent = isOpen ? "✕" : "☰";
-    });
-
-    nav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.setAttribute("aria-label", "Open navigation");
-        menuBtn.textContent = "☰";
+      categoryTabs.forEach(tab => {
+        tab.classList.toggle(
+          "active",
+          tab.dataset.category === selectedCategory
+        );
       });
+
+      if (searchInput) searchInput.value = "";
+
+      runSearch();
+    });
+  });
+
+  document.querySelectorAll("[data-filter-link]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+
+      selectedCategory = link.dataset.filterLink;
+
+      categoryTabs.forEach(tab => {
+        tab.classList.toggle(
+          "active",
+          tab.dataset.category === selectedCategory
+        );
+      });
+
+      if (searchInput) searchInput.value = "";
+
+      runSearch();
+    });
+  });
+
+  document.querySelectorAll("[data-show-all]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      showHome();
+    });
+  });
+
+  const clearSearch = document.getElementById("clearSearch");
+
+  if (clearSearch) {
+    clearSearch.addEventListener("click", event => {
+      event.preventDefault();
+      showHome();
     });
   }
-
-  categoryButtons.forEach(button => {
-    button.setAttribute(
-      "aria-pressed",
-      button.dataset.category === "all" ? "true" : "false"
-    );
-  });
 
   loadListings();
 });
