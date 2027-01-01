@@ -155,6 +155,48 @@ async function supabaseAdminRequest(resource, options = {}) {
   return data;
 }
 
+// Supabase Auth administrator request.
+async function supabaseAuthAdminRequest(resource, options = {}) {
+  const response = await fetch(
+    `${SUPABASE_URL}/auth/v1/admin/${resource}`,
+    {
+      method: options.method || "GET",
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json"
+      },
+      ...(options.body
+        ? { body: JSON.stringify(options.body) }
+        : {})
+    }
+  );
+
+  const raw = await response.text();
+  let data = null;
+
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = raw;
+    }
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      data && data.message
+        ? data.message
+        : "Supabase Auth administrator request failed."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
 function validUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
@@ -310,6 +352,172 @@ app.patch(
       res.status(502).json({
         success: false,
         message: "Could not update seller verification."
+      });
+    }
+  }
+);
+
+// ACCOUNT MANAGEMENT
+// Get customer and seller accounts.
+app.get(
+  "/api/admin/accounts",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const profiles = await supabaseAdminRequest(
+        "profiles?select=id,full_name,phone,account_type,created_at&order=created_at.desc&limit=500"
+      );
+
+      const authUsers = [];
+      let page = 1;
+
+      // Retrieve Auth users in pages.
+      while (page <= 10) {
+        const result = await supabaseAuthAdminRequest(
+          `users?page=${page}&per_page=100`
+        );
+
+        const users = result.users || [];
+        authUsers.push(...users);
+
+        if (users.length < 100) {
+          break;
+        }
+
+        page++;
+      }
+
+      const authMap = new Map(
+        authUsers.map(user => [user.id, user])
+      );
+
+      const accounts = profiles.map(profile => {
+        const authUser = authMap.get(profile.id);
+        const bannedUntil = authUser?.banned_until || null;
+
+        const suspended = Boolean(
+          bannedUntil &&
+          new Date(bannedUntil).getTime() > Date.now()
+        );
+
+        return {
+          id: profile.id,
+          full_name: profile.full_name,
+          phone: profile.phone,
+          email: authUser?.email || "",
+          account_type: profile.account_type,
+          created_at: profile.created_at,
+          suspended,
+          banned_until: bannedUntil
+        };
+      });
+
+      res.json({
+        success: true,
+        accounts
+      });
+    } catch (error) {
+      console.error("Admin accounts error:", error.message);
+
+      res.status(502).json({
+        success: false,
+        message: "Could not load customer and seller accounts."
+      });
+    }
+  }
+);
+
+// Suspend or reactivate a customer or seller account.
+app.patch(
+  "/api/admin/accounts/:id/status",
+  authenticateAdmin,
+  async (req, res) => {
+    const userId = req.params.id;
+    const suspended = req.body && req.body.suspended;
+
+    if (!validUuid(userId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid account ID."
+      });
+    }
+
+    if (typeof suspended !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Suspended status must be true or false."
+      });
+    }
+
+    try {
+      // Confirm that this account belongs to a customer or seller.
+      const profiles = await supabaseAdminRequest(
+        `profiles?id=eq.${encodeURIComponent(userId)}&select=id,account_type`
+      );
+
+      if (!Array.isArray(profiles) || profiles.length === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "Account not found."
+        });
+      }
+
+      const accountType = profiles[0].account_type;
+
+      if (!["customer", "seller"].includes(accountType)) {
+        return res.status(403).json({
+          success: false,
+          message: "This account type cannot be managed here."
+        });
+      }
+
+      // Prevent suspension of the administrator account.
+      const authUser = await supabaseAuthAdminRequest(
+        `users/${encodeURIComponent(userId)}`
+      );
+
+      if (
+        authUser.email &&
+        authUser.email.toLowerCase() === ADMIN_EMAIL
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "The administrator account cannot be suspended."
+        });
+      }
+
+      // Apply or remove the Supabase Auth ban.
+      const updatedUser = await supabaseAuthAdminRequest(
+        `users/${encodeURIComponent(userId)}`,
+        {
+          method: "PUT",
+          body: {
+            ban_duration: suspended ? "876000h" : "none"
+          }
+        }
+      );
+
+      res.json({
+        success: true,
+        message: suspended
+          ? "Account suspended successfully."
+          : "Account reactivated successfully.",
+        account: {
+          id: updatedUser.id,
+          email: updatedUser.email || "",
+          suspended: Boolean(
+            updatedUser.banned_until &&
+            new Date(updatedUser.banned_until).getTime() > Date.now()
+          ),
+          banned_until: updatedUser.banned_until || null
+        }
+      });
+    } catch (error) {
+      console.error("Account status error:", error.message);
+
+      res.status(502).json({
+        success: false,
+        message: "Could not update account status."
       });
     }
   }
