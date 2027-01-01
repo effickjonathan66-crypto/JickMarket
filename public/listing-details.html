@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243a">
   <title>Listing Details | JickMarket</title>
   <link rel="stylesheet" href="style.css">
 
@@ -98,13 +99,17 @@
       margin-top: 25px;
     }
 
-    .contact-buttons a {
+    .contact-buttons a,
+    .favourite-button {
       display: inline-block;
       padding: 13px 20px;
       border-radius: 7px;
       text-decoration: none;
       font-weight: bold;
       text-align: center;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
     }
 
     .call-button {
@@ -115,6 +120,25 @@
     .whatsapp-button {
       background: #168b4b;
       color: white;
+    }
+
+    .favourite-button {
+      background: #fce8e8;
+      color: #b42318;
+      margin-top: 20px;
+    }
+
+    .favourite-button.saved {
+      background: #fbe3a4;
+      color: #694600;
+    }
+
+    .favourites-link {
+      display: inline-block;
+      margin: 0 0 20px 15px;
+      color: #14243a;
+      text-decoration: none;
+      font-weight: bold;
     }
 
     .loading-message {
@@ -141,6 +165,7 @@
 </head>
 
 <body>
+
   <header>
     <div class="container">
       <a href="index.html" class="logo">JICKMARKET</a>
@@ -148,21 +173,42 @@
   </header>
 
   <main class="details-container">
-    <a href="index.html" class="back-link">← Back to Marketplace</a>
+
+    <a href="index.html" class="back-link">
+      ← Back to Marketplace
+    </a>
+
+    <a href="favourites.html" class="favourites-link">
+      ❤️ My Favourites
+    </a>
 
     <div id="listingContent" class="loading-message">
       Loading listing details...
     </div>
+
   </main>
 
   <script>
-    const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
+    "use strict";
+
+    const SUPABASE_URL =
+      "https://svxghfkgmeynlhdltaxo.supabase.co";
+
     const SUPABASE_ANON_KEY =
       "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
 
-    const listingContent = document.getElementById("listingContent");
-    const params = new URLSearchParams(window.location.search);
+    const STORAGE_KEY = "jickmarket_favourites";
+
+    const listingContent =
+      document.getElementById("listingContent");
+
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
     const listingId = params.get("id");
+
+    let currentListing = null;
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -174,15 +220,101 @@
       })[char]);
     }
 
+    function getFavourites() {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavourites(favourites) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(favourites)
+      );
+    }
+
+    function isFavourite(id) {
+      return getFavourites().some(
+        item => String(item.id) === String(id)
+      );
+    }
+
+    function toggleFavourite() {
+      if (!currentListing) return;
+
+      let favourites = getFavourites();
+
+      if (isFavourite(currentListing.id)) {
+        favourites = favourites.filter(
+          item => String(item.id) !== String(currentListing.id)
+        );
+
+        saveFavourites(favourites);
+        updateFavouriteButton();
+
+        alert("Listing removed from your favourites.");
+
+      } else {
+        const images = Array.isArray(currentListing.image_urls)
+          ? currentListing.image_urls
+          : [];
+
+        const image = images.find(url =>
+          typeof url === "string" &&
+          url.startsWith("https://")
+        ) || "";
+
+        favourites.push({
+          id: currentListing.id,
+          title: currentListing.title,
+          category: currentListing.category,
+          price: currentListing.price,
+          location: currentListing.location,
+          image: image
+        });
+
+        saveFavourites(favourites);
+        updateFavouriteButton();
+
+        alert("Listing saved to your favourites!");
+      }
+    }
+
+    function updateFavouriteButton() {
+      const button =
+        document.getElementById("favouriteButton");
+
+      if (!button || !currentListing) return;
+
+      const saved = isFavourite(currentListing.id);
+
+      button.textContent = saved
+        ? "❤️ Saved to Favourites"
+        : "♡ Save to Favourites";
+
+      button.classList.toggle("saved", saved);
+      button.setAttribute("aria-pressed", String(saved));
+    }
+
     function formatPrice(price, priceType) {
       if (price === null || price === undefined || price === "") {
         return "Contact seller for price";
       }
 
       const amount = Number(price);
-      if (!Number.isFinite(amount)) return "Contact seller for price";
 
-      const formatted = "GH₵ " + amount.toLocaleString("en-GH");
+      if (!Number.isFinite(amount)) {
+        return "Contact seller for price";
+      }
+
+      const formatted =
+        "GH₵ " + amount.toLocaleString("en-GH");
 
       return priceType === "negotiable"
         ? formatted + " (Negotiable)"
@@ -193,44 +325,32 @@
       listingContent.innerHTML = `
         <div class="loading-message">
           ${escapeHTML(message)}
-          <p><a href="index.html">Return to marketplace</a></p>
+          <p>
+            <a href="index.html">Return to marketplace</a>
+          </p>
         </div>
       `;
     }
 
-    function changeMainImage(element, imageURL) {
-      const main = document.getElementById("mainListingImage");
-
-      if (main) main.src = imageURL;
-
-      document.querySelectorAll(".thumbnail-gallery img")
-        .forEach(img => img.classList.remove("active"));
-
-      element.classList.add("active");
-    }
-
     function displayListing(listing) {
+      currentListing = listing;
+
       const images = Array.isArray(listing.image_urls)
         ? listing.image_urls.filter(url =>
-            typeof url === "string" && url.startsWith("https://")
+            typeof url === "string" &&
+            url.startsWith("https://")
           )
         : [];
 
-      if (
-        listing.image_url &&
-        listing.image_url.startsWith("https://") &&
-        !images.includes(listing.image_url)
-      ) {
-        images.unshift(listing.image_url);
-      }
-
       const mainImage = images.length
-        ? `<img id="mainListingImage"
+        ? `<img
+             id="mainListingImage"
              class="main-image"
              src="${escapeHTML(images[0])}"
-             alt="${escapeHTML(listing.title)}">`
+             alt="${escapeHTML(listing.title)}"
+           >`
         : `<div class="main-image"
-             style="display:grid;place-items:center">
+             style="display:grid;place-items:center;">
              No image available
            </div>`;
 
@@ -239,7 +359,7 @@
           src="${escapeHTML(url)}"
           alt="Listing photo ${index + 1}"
           class="${index === 0 ? "active" : ""}"
-          data-image="${escapeHTML(url)}"
+          data-image-index="${index}"
         >
       `).join("");
 
@@ -247,34 +367,50 @@
         .replace(/[^\d+]/g, "");
 
       let whatsapp = phone.replace(/\D/g, "");
+
       if (whatsapp.startsWith("0")) {
         whatsapp = "233" + whatsapp.substring(1);
       }
 
-      const contact = phone ? `
+      const contactHTML = phone ? `
         <div class="contact-buttons">
-          <a class="call-button" href="tel:${escapeHTML(phone)}">
+
+          <a
+            class="call-button"
+            href="tel:${escapeHTML(phone)}"
+          >
             Call Seller
           </a>
-          <a class="whatsapp-button"
-             href="https://wa.me/${escapeHTML(whatsapp)}"
-             target="_blank"
-             rel="noopener noreferrer">
+
+          <a
+            class="whatsapp-button"
+            href="https://wa.me/${escapeHTML(whatsapp)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             WhatsApp Seller
           </a>
+
         </div>
-      ` : "<p>Seller contact details are unavailable.</p>";
+      ` : `
+        <p>Seller contact details are unavailable.</p>
+      `;
 
       listingContent.className = "";
 
       listingContent.innerHTML = `
         <div class="details-layout">
+
           <div>
             ${mainImage}
-            <div class="thumbnail-gallery">${thumbnails}</div>
+
+            <div class="thumbnail-gallery">
+              ${thumbnails}
+            </div>
           </div>
 
           <div>
+
             <span class="details-category">
               ${escapeHTML(listing.category)}
             </span>
@@ -284,32 +420,72 @@
             </h1>
 
             <div class="details-price">
-              ${escapeHTML(formatPrice(listing.price, listing.price_type))}
+              ${escapeHTML(
+                formatPrice(listing.price, listing.price_type)
+              )}
             </div>
 
             <p class="details-location">
-              📍 ${escapeHTML(listing.location || "Location not provided")}
+              📍 ${escapeHTML(
+                listing.location || "Location not provided"
+              )}
             </p>
 
             <h3>Description</h3>
 
             <p class="details-description">
-              ${escapeHTML(listing.description || "No description provided.")}
+              ${escapeHTML(
+                listing.description || "No description provided."
+              )}
             </p>
 
-            ${contact}
+            <button
+              type="button"
+              id="favouriteButton"
+              class="favourite-button"
+              aria-pressed="false"
+            >
+              ♡ Save to Favourites
+            </button>
+
+            ${contactHTML}
+
           </div>
+
         </div>
       `;
 
-      document.title = listing.title + " | JickMarket";
+      document.title =
+        listing.title + " | JickMarket";
 
-      document.querySelectorAll(".thumbnail-gallery img")
-        .forEach(img => {
-          img.addEventListener("click", () => {
-            changeMainImage(img, img.dataset.image);
+      document
+        .getElementById("favouriteButton")
+        .addEventListener("click", toggleFavourite);
+
+      updateFavouriteButton();
+
+      document.querySelectorAll(
+        ".thumbnail-gallery img"
+      ).forEach(img => {
+        img.addEventListener("click", () => {
+          const index = Number(img.dataset.imageIndex);
+
+          const main =
+            document.getElementById("mainListingImage");
+
+          if (main && images[index]) {
+            main.src = images[index];
+          }
+
+          document.querySelectorAll(
+            ".thumbnail-gallery img"
+          ).forEach(item => {
+            item.classList.remove("active");
           });
+
+          img.classList.add("active");
         });
+      });
     }
 
     async function loadListing() {
@@ -319,8 +495,10 @@
       }
 
       try {
-        const url = SUPABASE_URL +
-          "/rest/v1/listings?select=id,title,category,description,price,price_type,location,contact_phone,image_url,image_urls,created_at" +
+        const url =
+          SUPABASE_URL +
+          "/rest/v1/listings" +
+          "?select=id,title,category,description,price,price_type,location,contact_phone,image_urls" +
           "&id=eq." + encodeURIComponent(listingId) +
           "&status=eq.active";
 
@@ -339,7 +517,9 @@
         const listings = await response.json();
 
         if (!listings.length) {
-          showError("This listing is unavailable or has been removed.");
+          showError(
+            "This listing is unavailable or has been removed."
+          );
           return;
         }
 
@@ -347,11 +527,15 @@
 
       } catch (error) {
         console.error(error);
-        showError("Something went wrong while loading this listing. Please try again.");
+
+        showError(
+          "Something went wrong while loading this listing. Please try again."
+        );
       }
     }
 
     loadListing();
   </script>
+
 </body>
 </html>
