@@ -69,11 +69,71 @@ main{padding-top:13px}
 .verified-mini{font-size:9px;color:#69b5ff;margin:0 0 6px;font-weight:800}
 .view-link{display:block;text-align:center;background:#24364d;color:#fff!important;border-radius:6px;padding:8px 5px;font-size:9px;font-weight:800}
 .no-row-items{color:var(--muted);font-size:11px;padding:12px 0}
-.category-shortcuts{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
-.category-shortcuts::-webkit-scrollbar{display:none}
-.shortcut{flex:0 0 92px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:12px 7px;text-align:center;color:#fff!important}
-.shortcut span{display:block;font-size:23px;color:var(--gold);margin-bottom:6px}
-.shortcut strong{font-size:9px}
+
+/* HD photo category cards */
+.category-shortcuts{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  padding:2px 0 8px;
+}
+.shortcut{
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  min-width:0;
+  height:145px;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;
+  background:#182538;
+  color:#fff!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.24);
+  transition:transform .2s ease,border-color .2s ease;
+}
+.shortcut:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold);
+}
+.shortcut img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+  transition:transform .3s ease;
+}
+.shortcut:hover img{transform:scale(1.06)}
+.shortcut:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.03) 25%,rgba(0,0,0,.82) 100%);
+  z-index:-1;
+}
+.shortcut strong{
+  font-size:14px;
+  font-weight:900;
+  padding:12px 38px 12px 12px;
+  text-shadow:0 2px 5px rgba(0,0,0,.8);
+}
+.shortcut .category-arrow{
+  position:absolute;
+  right:9px;
+  bottom:9px;
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--gold);
+  color:#17130b;
+  font-size:19px;
+  font-weight:900;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
 .sell-promo{margin:25px 0;background:linear-gradient(110deg,#342817,#172437);border:1px solid rgba(231,185,87,.18);border-radius:13px;padding:22px 17px;text-align:center}
 .sell-promo h2{font-size:19px;margin:0 0 8px;color:#fff!important}
 .sell-promo p{font-size:11px;color:#c4cedb;line-height:1.6;margin:0 auto 13px;max-width:450px}
@@ -95,6 +155,11 @@ main{padding-top:13px}
 .bottom-navigation a.active{color:var(--gold)}
 .nav-icon{font-size:21px;line-height:1.2}
 .bottom-navigation a.sell-nav .nav-icon{background:var(--gold);color:#17130b;width:37px;height:37px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;margin-top:-17px}
+
+@media(min-width:600px){
+ .category-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .shortcut{height:160px}
+}
 @media(min-width:760px){
  .brand-row{height:66px}
  .search-area{max-width:720px;padding:0 0 12px}
@@ -108,6 +173,8 @@ main{padding-top:13px}
  .listing-card{flex-basis:190px}
  .listing-image{height:155px}
  .section-heading h2{font-size:19px}
+ .shortcut{height:190px}
+ .shortcut strong{font-size:16px}
  .bottom-navigation{max-width:520px;left:50%;transform:translateX(-50%);border:1px solid var(--border);border-radius:16px 16px 0 0}
 }
 </style>
@@ -173,15 +240,49 @@ main{padding-top:13px}
     <div class="section-heading">
       <div><h2>Explore Categories</h2><p>Find what you are looking for.</p></div>
     </div>
+
     <div class="category-shortcuts">
-      <a class="shortcut" href="#latest" data-shortcut="Gold & Jewellery"><span>◇</span><strong>Gold</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Real Estate"><span>⌂</span><strong>Properties</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Vehicles"><span>▰</span><strong>Vehicles</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Electronics"><span>▣</span><strong>Electronics</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Fashion"><span>◇</span><strong>Fashion</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Agriculture"><span>♧</span><strong>Farming</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Business"><span>▤</span><strong>Business</strong></a>
-      <a class="shortcut" href="#latest" data-shortcut="Professionals"><span>⚒</span><strong>Services</strong></a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Gold & Jewellery">
+        <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85" alt="Gold jewellery" loading="lazy">
+        <strong>Gold</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Real Estate">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=85" alt="Beautiful modern property" loading="lazy">
+        <strong>Properties</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Vehicles">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85" alt="Modern vehicle" loading="lazy">
+        <strong>Vehicles</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Electronics">
+        <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=85" alt="Electronics and gadgets" loading="lazy">
+        <strong>Electronics</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Fashion">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" alt="Fashion clothing and accessories" loading="lazy">
+        <strong>Fashion</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Agriculture">
+        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85" alt="Green agricultural farmland" loading="lazy">
+        <strong>Farming</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Business">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85" alt="Retail business shop" loading="lazy">
+        <strong>Business</strong><span class="category-arrow">→</span>
+      </a>
+
+      <a class="shortcut" href="#latest" data-shortcut="Professionals">
+        <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=85" alt="Professional services and tools" loading="lazy">
+        <strong>Services</strong><span class="category-arrow">→</span>
+      </a>
+
     </div>
   </section>
 
