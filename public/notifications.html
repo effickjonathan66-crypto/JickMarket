@@ -6,306 +6,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d16">
 <title>JickMarket | Alerts</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
+:root{
   --bg:#080d16;
   --surface:#111a28;
-  --surface2:#192538;
   --gold:#e7b957;
   --text:#f5f7fb;
   --muted:#9ba8ba;
   --border:rgba(255,255,255,.09);
 }
-
 *{box-sizing:border-box}
-
-body {
+body{
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:Arial,sans-serif;
+  font-family:Arial,Helvetica,sans-serif;
   padding-bottom:90px;
 }
-
-a {color:inherit;text-decoration:none}
-
-.container {
-  width:min(800px,94%);
-  margin:auto;
-}
-
-.header {
-  position:sticky;
-  top:0;
-  z-index:100;
-  background:rgba(8,13,22,.97);
+.container{width:min(700px,94%);margin:auto}
+header{
+  padding:18px 0;
   border-bottom:1px solid var(--border);
 }
-
-.header-inner {
-  min-height:65px;
+.header-row{
   display:flex;
   justify-content:space-between;
   align-items:center;
 }
-
-.logo {
-  font-size:21px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-
-.logo span {color:var(--gold)}
-
-.logo small {
-  display:block;
-  color:var(--muted);
-  font-size:8px;
-  letter-spacing:2px;
-  margin-top:3px;
-}
-
-.header-link {
+.logo{font-size:20px;font-weight:900;color:white;text-decoration:none}
+.logo span{color:var(--gold)}
+.back{
   color:var(--gold);
-  font-size:11px;
-  font-weight:700;
-}
-
-main {padding:25px 0}
-
-.page-heading {
-  margin-bottom:20px;
-}
-
-.eyebrow {
-  color:var(--gold);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-
-.page-heading h1 {
-  font-size:26px;
-  margin:9px 0;
-}
-
-.page-heading p {
-  color:var(--muted);
+  text-decoration:none;
   font-size:12px;
-  line-height:1.6;
+  font-weight:bold;
 }
-
-.summary {
+.page-heading{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
-  background:linear-gradient(120deg,#302719,#172234);
-  border:1px solid rgba(231,185,87,.2);
-  border-radius:12px;
-  padding:15px;
-  margin-bottom:17px;
+  gap:10px;
+  margin:25px 0 18px;
 }
-
-.summary strong {font-size:13px}
-
-.summary span {
-  color:var(--gold);
-  font-size:11px;
-  font-weight:900;
-}
-
-.actions {
-  display:flex;
-  gap:9px;
-  margin-bottom:18px;
-}
-
-.action-button {
-  flex:1;
-  padding:11px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--surface2);
-  color:white;
-  font-size:11px;
-  font-weight:800;
+.page-heading h1{font-size:23px;margin:0}
+.page-heading p{font-size:11px;color:var(--muted);margin:6px 0 0}
+button{
+  border:0;
   cursor:pointer;
+  font-weight:bold;
 }
-
-.action-button.gold {
+.mark-all{
   background:var(--gold);
   color:#17130b;
-  border-color:var(--gold);
-}
-
-.action-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.notification-card {
-  display:flex;
-  gap:13px;
-  align-items:flex-start;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:15px;
-  margin-bottom:11px;
-}
-
-.notification-card.unread {
-  border-color:rgba(231,185,87,.38);
-  background:linear-gradient(110deg,#172437,#111a28);
-}
-
-.notification-icon {
-  flex-shrink:0;
-  width:39px;
-  height:39px;
-  border-radius:11px;
-  display:grid;
-  place-items:center;
-  background:rgba(231,185,87,.12);
-  color:var(--gold);
-  font-size:19px;
-}
-
-.notification-content {
-  flex:1;
-  min-width:0;
-}
-
-.notification-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-}
-
-.notification-top h3 {
-  font-size:13px;
-  margin:0;
-  line-height:1.5;
-}
-
-.unread-dot {
-  width:8px;
-  height:8px;
-  flex-shrink:0;
-  border-radius:50%;
-  background:var(--gold);
-}
-
-.notification-message {
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.7;
-  margin:7px 0;
-  overflow-wrap:anywhere;
-}
-
-.notification-date {
-  color:#718096;
-  font-size:10px;
-}
-
-.notification-footer {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-top:11px;
-}
-
-.read-label {
-  color:#8c9bb0;
-  font-size:10px;
-}
-
-.read-button {
-  border:1px solid rgba(231,185,87,.25);
-  background:rgba(231,185,87,.09);
-  color:var(--gold);
-  padding:7px 10px;
+  padding:10px 12px;
   border-radius:7px;
   font-size:10px;
-  font-weight:800;
-  cursor:pointer;
 }
-
-.read-button:disabled {
-  opacity:.5;
-  cursor:wait;
+.status{
+  padding:13px;
+  border-radius:9px;
+  background:var(--surface);
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:15px;
 }
-
-.empty-state {
-  text-align:center;
-  padding:40px 18px;
+.notification{
+  display:flex;
+  gap:13px;
+  padding:16px 13px;
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:14px;
+  border-radius:11px;
+  margin-bottom:11px;
 }
-
-.empty-icon {
-  font-size:40px;
+.notification.unread{
+  border-color:rgba(231,185,87,.5);
+  background:#172337;
+}
+.notification-icon{
+  width:37px;
+  height:37px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  background:#25364c;
+  border-radius:50%;
   color:var(--gold);
+  font-size:18px;
 }
-
-.empty-state h2 {
-  font-size:17px;
-  margin:12px 0 8px;
-}
-
-.empty-state p {
-  color:var(--muted);
-  font-size:12px;
+.notification-content{flex:1;min-width:0}
+.notification h3{font-size:13px;margin:1px 0 7px}
+.notification p{
+  color:#c1cad7;
+  font-size:11px;
   line-height:1.6;
+  margin:0 0 8px;
+  overflow-wrap:anywhere;
 }
-
-.message {
-  padding:12px;
-  border-radius:8px;
-  font-size:12px;
-  line-height:1.6;
-  margin-bottom:14px;
-}
-
-.error {
-  background:#3a1d25;
-  color:#ffaaaa;
-}
-
-.loading {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:20px;
-  color:var(--muted);
-  text-align:center;
-  font-size:12px;
-}
-
-.hidden {display:none!important}
-
-.footer-note {
-  color:#718096;
-  text-align:center;
+.notification small{font-size:9px;color:var(--muted)}
+.read-button{
+  display:block;
+  margin-top:9px;
+  background:transparent;
+  color:var(--gold);
+  padding:0;
   font-size:10px;
-  padding:25px 0 5px;
 }
-
-.bottom-navigation {
+.empty{
+  text-align:center;
+  padding:45px 15px;
+  background:var(--surface);
+  border-radius:12px;
+}
+.empty span{font-size:35px}
+.empty h3{font-size:15px}
+.empty p{font-size:11px;color:var(--muted)}
+.bottom-navigation{
   position:fixed;
   bottom:0;
   left:0;
   width:100%;
   min-height:68px;
   background:rgba(12,19,30,.98);
-  border-top:1px solid var(--border);
+  border-top:1px solid rgba(255,255,255,.12);
   display:flex;
   justify-content:space-around;
   align-items:center;
@@ -313,10 +139,8 @@ main {padding:25px 0}
   padding:7px 5px;
   padding-bottom:max(7px,env(safe-area-inset-bottom));
   box-shadow:0 -5px 20px rgba(0,0,0,.35);
-  backdrop-filter:blur(15px);
 }
-
-.bottom-navigation a {
+.bottom-navigation a{
   flex:1;
   display:flex;
   flex-direction:column;
@@ -326,16 +150,11 @@ main {padding:25px 0}
   color:#8995a8;
   font-size:10px;
   font-weight:600;
+  text-decoration:none;
 }
-
-.bottom-navigation a.active {color:var(--gold)}
-
-.nav-icon {
-  font-size:21px;
-  line-height:1.2;
-}
-
-.bottom-navigation a.sell-nav .nav-icon {
+.bottom-navigation a.active{color:var(--gold)}
+.nav-icon{font-size:21px;line-height:1.2}
+.bottom-navigation a.sell-nav .nav-icon{
   background:var(--gold);
   color:#17130b;
   width:37px;
@@ -347,9 +166,8 @@ main {padding:25px 0}
   font-size:25px;
   margin-top:-17px;
 }
-
-@media(min-width:650px) {
-  .bottom-navigation {
+@media(min-width:760px){
+  .bottom-navigation{
     max-width:520px;
     left:50%;
     transform:translateX(-50%);
@@ -362,79 +180,55 @@ main {padding:25px 0}
 
 <body>
 
-<header class="header">
-  <div class="container header-inner">
-    <a href="/" class="logo">
-      JICK<span>MARKET</span>
-      <small>GHANA'S MARKETPLACE</small>
-    </a>
-    <a href="/account.html" class="header-link">My Account →</a>
+<header>
+  <div class="container header-row">
+    <a href="index.html" class="logo">JICK<span>MARKET</span></a>
+    <a href="index.html" class="back">← Back to marketplace</a>
   </div>
 </header>
 
 <main class="container">
 
-  <section class="page-heading">
-    <span class="eyebrow">STAY UPDATED</span>
-    <h1>♧ My Alerts</h1>
-    <p>Important updates about your JickMarket account and activities.</p>
-  </section>
-
-  <div class="summary">
-    <strong>Your notifications</strong>
-    <span id="unreadCount">0 UNREAD</span>
-  </div>
-
-  <div id="pageMessage" class="message error hidden"></div>
-
-  <div class="actions">
-    <button id="refreshButton" class="action-button" type="button">
-      ↻ Refresh
-    </button>
-
-    <button id="markAllButton" class="action-button gold" type="button">
-      ✓ Mark all read
+  <div class="page-heading">
+    <div>
+      <h1>Notifications</h1>
+      <p>Your JickMarket updates and alerts.</p>
+    </div>
+    <button class="mark-all" id="markAllButton">
+      Mark all read
     </button>
   </div>
 
-  <div id="notificationsList">
-    <div class="loading">Loading your notifications...</div>
+  <div class="status" id="statusMessage">
+    Checking your account...
   </div>
 
-  <div id="emptyState" class="empty-state hidden">
-    <div class="empty-icon">♧</div>
-    <h2>You're all caught up!</h2>
-    <p>You don't have any notifications yet. New updates will appear here.</p>
-  </div>
-
-  <div class="footer-note">
-    © <span id="year"></span> JickMarket Ghana. All rights reserved.
-  </div>
+  <div id="notificationsList"></div>
 
 </main>
 
 <nav class="bottom-navigation" aria-label="Customer navigation">
-  <a href="/">
+  <a href="index.html">
     <span class="nav-icon">⌂</span>
     <span>Home</span>
   </a>
 
-  <a href="/favourites.html">
+  <a href="favourites.html">
     <span class="nav-icon">♡</span>
     <span>Favourites</span>
   </a>
 
-  <a href="/seller-dashboard.html" class="sell-nav">
+  <a href="seller-dashboard.html" class="sell-nav">
     <span class="nav-icon">＋</span>
     <span>Sell</span>
   </a>
 
-  <a href="/notifications.html" class="active">
+  <a href="notifications.html" class="active">
     <span class="nav-icon">♧</span>
     <span>Alerts</span>
   </a>
 
-  <a href="/account.html">
+  <a href="account.html">
     <span class="nav-icon">♙</span>
     <span>Account</span>
   </a>
@@ -443,54 +237,36 @@ main {padding:25px 0}
 <script>
 "use strict";
 
-(() => {
-
 const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
 
-const db = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
+const statusMessage = document.getElementById("statusMessage");
 const notificationsList = document.getElementById("notificationsList");
-const emptyState = document.getElementById("emptyState");
-const unreadCount = document.getElementById("unreadCount");
-const pageMessage = document.getElementById("pageMessage");
 const markAllButton = document.getElementById("markAllButton");
 
 let currentUser = null;
-let currentNotifications = [];
 
-document.getElementById("year").textContent =
-  new Date().getFullYear();
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
-function showError(message) {
-  pageMessage.textContent = message;
-  pageMessage.classList.remove("hidden");
-}
-
-function hideError() {
-  pageMessage.textContent = "";
-  pageMessage.classList.add("hidden");
-}
-
-function formatDate(value) {
-  if (!value) return "";
+function formatDate(value){
+  if(!value) return "";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "";
+  if(Number.isNaN(date.getTime())) return "";
 
   return date.toLocaleString("en-GH", {
     dateStyle:"medium",
@@ -498,211 +274,134 @@ function formatDate(value) {
   });
 }
 
-function notificationIcon(title) {
-  const text = String(title || "").toLowerCase();
+async function checkAccount(){
+  const {data,error} = await supabaseClient.auth.getUser();
 
-  if (text.includes("listing")) return "▤";
-  if (text.includes("account")) return "♙";
-  if (text.includes("verification")) return "✓";
-  if (text.includes("message")) return "✉";
-
-  return "♧";
-}
-
-function updateUnreadCount() {
-  const unread = currentNotifications.filter(
-    notification => !notification.is_read
-  ).length;
-
-  unreadCount.textContent = unread + " UNREAD";
-
-  markAllButton.disabled = unread === 0;
-}
-
-function renderNotifications() {
-  updateUnreadCount();
-
-  if (currentNotifications.length === 0) {
-    notificationsList.innerHTML = "";
-    emptyState.classList.remove("hidden");
+  if(error || !data.user){
+    statusMessage.textContent = "Please sign in to view your notifications.";
+    notificationsList.innerHTML = `
+      <div class="empty">
+        <span>🔐</span>
+        <h3>Sign in required</h3>
+        <p>Sign in to access your JickMarket alerts.</p>
+        <a href="account.html" style="color:#e7b957;font-size:12px;font-weight:bold">
+          Sign in now
+        </a>
+      </div>
+    `;
+    markAllButton.style.display = "none";
     return;
   }
 
-  emptyState.classList.add("hidden");
-
-  notificationsList.innerHTML = currentNotifications.map(notification => {
-    const unread = !notification.is_read;
-
-    return `
-      <article class="notification-card ${unread ? "unread" : ""}">
-        <div class="notification-icon">
-          ${notificationIcon(notification.title)}
-        </div>
-
-        <div class="notification-content">
-
-          <div class="notification-top">
-            <h3>${escapeHTML(notification.title || "JickMarket update")}</h3>
-            ${unread ? '<span class="unread-dot"></span>' : ''}
-          </div>
-
-          <p class="notification-message">
-            ${escapeHTML(notification.message || "")}
-          </p>
-
-          <div class="notification-date">
-            ${escapeHTML(formatDate(notification.created_at))}
-          </div>
-
-          <div class="notification-footer">
-            <span class="read-label">
-              ${unread ? "● Unread" : "✓ Read"}
-            </span>
-
-            ${
-              unread
-              ? `<button class="read-button"
-                  type="button"
-                  data-read-id="${escapeHTML(notification.id)}">
-                  Mark as read
-                </button>`
-              : ""
-            }
-          </div>
-
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  notificationsList.querySelectorAll("[data-read-id]").forEach(button => {
-    button.addEventListener("click", async () => {
-      await markAsRead(button.dataset.readId, button);
-    });
-  });
+  currentUser = data.user;
+  await loadNotifications();
 }
 
-async function loadNotifications() {
-  if (!currentUser) return;
+async function loadNotifications(){
+  statusMessage.textContent = "Loading notifications...";
+  notificationsList.innerHTML = "";
 
-  hideError();
-
-  notificationsList.innerHTML =
-    '<div class="loading">Loading your notifications...</div>';
-
-  const { data, error } = await db
+  const {data,error} = await supabaseClient
     .from("notifications")
-    .select("*")
-    .eq("recipient_id", currentUser.id)
-    .order("created_at", { ascending:false })
+    .select("id,title,message,is_read,created_at")
+    .eq("recipient_id",currentUser.id)
+    .order("created_at",{ascending:false})
     .limit(100);
 
-  if (error) {
-    notificationsList.innerHTML = "";
-    showError(
-      "Could not load notifications: " + error.message
-    );
+  if(error){
+    console.error("Notification loading error:",error);
+    statusMessage.textContent = "Unable to load notifications. Please refresh.";
     return;
   }
 
-  currentNotifications = data || [];
+  const notifications = data || [];
+  const unreadCount = notifications.filter(item => !item.is_read).length;
 
-  renderNotifications();
+  statusMessage.textContent =
+    notifications.length + " notifications • " +
+    unreadCount + " unread";
+
+  if(notifications.length === 0){
+    notificationsList.innerHTML = `
+      <div class="empty">
+        <span>🔔</span>
+        <h3>No notifications yet</h3>
+        <p>Your marketplace updates will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  notificationsList.innerHTML = notifications.map(item => `
+    <article class="notification ${item.is_read ? "" : "unread"}">
+      <div class="notification-icon">♧</div>
+
+      <div class="notification-content">
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.message)}</p>
+        <small>${escapeHTML(formatDate(item.created_at))}</small>
+
+        ${
+          item.is_read
+          ? ""
+          : `<button class="read-button" data-read-id="${escapeHTML(item.id)}">
+              Mark as read
+             </button>`
+        }
+      </div>
+    </article>
+  `).join("");
 }
 
-async function markAsRead(id, button) {
+notificationsList.addEventListener("click", async event => {
+  const button = event.target.closest("[data-read-id]");
+
+  if(!button || !currentUser) return;
+
+  const id = button.dataset.readId;
+
   button.disabled = true;
   button.textContent = "Updating...";
 
-  const { error } = await db
+  const {error} = await supabaseClient
     .from("notifications")
-    .update({ is_read:true })
-    .eq("id", id)
-    .eq("recipient_id", currentUser.id);
+    .update({is_read:true})
+    .eq("id",id)
+    .eq("recipient_id",currentUser.id);
 
-  if (error) {
-    button.disabled = false;
-    button.textContent = "Mark as read";
-    showError("Could not update notification: " + error.message);
+  if(error){
+    alert("Could not update notification: " + error.message);
+    await loadNotifications();
     return;
   }
 
-  currentNotifications = currentNotifications.map(notification => {
-    if (String(notification.id) === String(id)) {
-      return {...notification, is_read:true};
-    }
+  await loadNotifications();
+});
 
-    return notification;
-  });
-
-  renderNotifications();
-}
-
-async function markAllAsRead() {
-  if (!currentUser) return;
-
-  const unread = currentNotifications.filter(
-    notification => !notification.is_read
-  );
-
-  if (unread.length === 0) return;
+markAllButton.addEventListener("click", async () => {
+  if(!currentUser) return;
 
   markAllButton.disabled = true;
   markAllButton.textContent = "Updating...";
 
-  const { error } = await db
+  const {error} = await supabaseClient
     .from("notifications")
-    .update({ is_read:true })
-    .eq("recipient_id", currentUser.id)
-    .eq("is_read", false);
+    .update({is_read:true})
+    .eq("recipient_id",currentUser.id)
+    .eq("is_read",false);
 
-  if (error) {
-    showError("Could not mark notifications as read: " + error.message);
-  } else {
-    currentNotifications = currentNotifications.map(notification => ({
-      ...notification,
-      is_read:true
-    }));
+  markAllButton.disabled = false;
+  markAllButton.textContent = "Mark all read";
 
-    renderNotifications();
-  }
-
-  markAllButton.textContent = "✓ Mark all read";
-  updateUnreadCount();
-}
-
-async function initialise() {
-  const { data, error } = await db.auth.getSession();
-
-  if (error || !data.session) {
-    notificationsList.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">♙</div>
-        <h2>Sign in to view your alerts</h2>
-        <p>Your notifications are connected to your JickMarket account.</p>
-        <a href="/account.html" class="header-link">Go to account →</a>
-      </div>
-    `;
-
-    markAllButton.disabled = true;
+  if(error){
+    alert("Could not update notifications: " + error.message);
     return;
   }
 
-  currentUser = data.session.user;
-
   await loadNotifications();
-}
+});
 
-document.getElementById("refreshButton").addEventListener(
-  "click",
-  loadNotifications
-);
-
-markAllButton.addEventListener("click", markAllAsRead);
-
-initialise();
-
-})();
+checkAccount();
 </script>
 
 </body>
