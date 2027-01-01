@@ -3,172 +3,685 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101b35">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
 <title>JickMarket | Seller Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root {
+  --bg:#080d16;
+  --surface:#111a28;
+  --surface2:#192538;
+  --gold:#e7b957;
+  --text:#f5f7fb;
+  --muted:#9ba8ba;
+  --border:rgba(255,255,255,.09);
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#17233d;font-family:Arial,sans-serif}
-header{background:#101b35;color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.logo{font-size:23px;font-weight:900;text-decoration:none;color:white}
-.logo span{color:#d4a64e}
-.header-actions{display:flex;gap:12px;align-items:center}
-header a,header button{color:white;text-decoration:none}
-header button{background:#263653;border:0;padding:10px 14px;border-radius:7px;cursor:pointer}
-.container{max-width:1100px;margin:30px auto;padding:0 18px}
-.welcome{margin-bottom:25px}
-.welcome h1{font-size:27px;margin:0 0 8px}
-.welcome p{color:#718096;margin:0}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
-.panel{background:white;border-radius:14px;padding:23px;box-shadow:0 5px 24px #17233d0b}
-.panel h2{font-size:19px;margin:0 0 20px}
-label{display:block;font-weight:700;font-size:13px;margin:15px 0 7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce2eb;border-radius:8px;font-size:14px;background:white;color:#17233d}
-textarea{min-height:120px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid #e7d3a9;border-color:#c59a45}
-button.primary{width:100%;border:0;border-radius:8px;background:#101b35;color:white;padding:14px;font-weight:700;margin-top:18px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.message{display:none;padding:12px;border-radius:8px;margin-top:15px;font-size:14px;line-height:1.5}
-.success{display:block;background:#e9f8ef;color:#17663a}
-.error{display:block;background:#fff0f0;color:#a52626}
-.listing{padding:15px 0;border-bottom:1px solid #e9edf3}
-.listing:last-child{border-bottom:0}
-.listing h3{font-size:15px;margin:0 0 7px}
-.meta{font-size:13px;color:#718096;line-height:1.7}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-top:8px;background:#fff4d9;color:#946500}
-.status.active{background:#e4f7eb;color:#17663a}
-.status.rejected{background:#ffe9e9;color:#a52626}
-.empty{color:#718096;font-size:14px;line-height:1.6}
-.note{font-size:12px;color:#718096;line-height:1.6;margin-top:15px}
-.hidden{display:none!important}
-.upload-box{border:2px dashed #cbd5e1;border-radius:10px;padding:17px;text-align:center;background:#fafbfc}
-.upload-box p{font-size:13px;color:#718096;line-height:1.5;margin:8px 0}
-.upload-box input{border:0;padding:8px;background:transparent}
-.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
-.preview-item{position:relative}
-.preview-item img{width:100%;height:105px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
-.remove-photo{position:absolute;right:5px;top:5px;background:#a52626;color:white;border:0;border-radius:50%;width:25px;height:25px;font-weight:bold;cursor:pointer}
-.listing-photos{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
-.listing-photos img{width:95px;height:75px;object-fit:cover;border-radius:7px}
-@media(max-width:760px){
-.layout{grid-template-columns:1fr}
-.container{margin:22px auto}
-.welcome h1{font-size:23px}
-header{padding:15px 18px}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:85px;
+}
+
+a {color:inherit;text-decoration:none}
+
+.header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,13,22,.97);
+  border-bottom:1px solid var(--border);
+}
+
+.header-inner {
+  max-width:1100px;
+  min-height:67px;
+  margin:auto;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.logo {
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span {color:var(--gold)}
+
+.logo small {
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.header-actions {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.header-actions a {
+  font-size:11px;
+  color:var(--gold);
+  font-weight:700;
+}
+
+.header-actions button {
+  background:#263653;
+  border:1px solid var(--border);
+  color:white;
+  padding:10px 13px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.container {
+  width:min(1050px,94%);
+  margin:27px auto;
+}
+
+.welcome {
+  margin-bottom:22px;
+}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.6px;
+}
+
+.welcome h1 {
+  font-size:27px;
+  margin:9px 0;
+}
+
+.welcome p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:22px;
+}
+
+.stat-card {
+  background:linear-gradient(135deg,#1c2b40,#111a28);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:16px;
+}
+
+.stat-icon {
+  font-size:20px;
+  color:var(--gold);
+}
+
+.stat-number {
+  display:block;
+  font-size:24px;
+  font-weight:900;
+  margin:10px 0 5px;
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  align-items:start;
+}
+
+.panel {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 8px 30px rgba(0,0,0,.15);
+}
+
+.panel h2 {
+  font-size:17px;
+  margin:0 0 18px;
+}
+
+.panel-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.panel-heading span {
+  color:var(--gold);
+  font-size:11px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin:15px 0 7px;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#0c1421;
+  color:var(--text);
+  font-size:13px;
+}
+
+input:focus,select:focus,textarea:focus {
+  outline:2px solid rgba(231,185,87,.35);
+  border-color:var(--gold);
+}
+
+textarea {
+  min-height:115px;
+  resize:vertical;
+}
+
+input::placeholder,textarea::placeholder {
+  color:#718096;
+}
+
+.upload-box {
+  border:2px dashed #35445a;
+  border-radius:10px;
+  padding:15px;
+  text-align:center;
+  background:#0c1421;
+}
+
+.upload-box p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin:8px 0 0;
+}
+
+.upload-box input {
+  border:0;
+  background:transparent;
+  padding:8px;
+}
+
+.preview-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:12px;
+}
+
+.preview-item {
+  position:relative;
+}
+
+.preview-item img {
+  width:100%;
+  height:95px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.remove-photo {
+  position:absolute;
+  top:5px;
+  right:5px;
+  width:25px;
+  height:25px;
+  border:0;
+  border-radius:50%;
+  background:#b52d38;
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.primary {
+  width:100%;
+  padding:14px;
+  margin-top:18px;
+  border:0;
+  border-radius:9px;
+  background:var(--gold);
+  color:#17130b;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.primary:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.secondary {
+  width:100%;
+  background:#263653;
+  color:white;
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:9px;
+  margin-top:12px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:11px;
+}
+
+.message {
+  display:none;
+  padding:12px;
+  border-radius:8px;
+  margin-top:14px;
+  font-size:12px;
+  line-height:1.6;
+}
+
+.success {
+  display:block;
+  background:#123326;
+  color:#9ce5b8;
+  border:1px solid #245b40;
+}
+
+.error {
+  display:block;
+  background:#3a1d25;
+  color:#ffaaaa;
+  border:1px solid #74303b;
+}
+
+.listing {
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.listing:last-child {border-bottom:0}
+
+.listing h3 {
+  font-size:14px;
+  line-height:1.5;
+  margin:0 0 7px;
+}
+
+.meta {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.9;
+}
+
+.status {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:9px;
+  font-weight:900;
+  margin-top:9px;
+  background:#44351a;
+  color:#f4cd77;
+}
+
+.status.active {
+  background:#123a2a;
+  color:#91e5b0;
+}
+
+.status.rejected {
+  background:#3d2025;
+  color:#ffaaaa;
+}
+
+.status.pending {
+  background:#44351a;
+  color:#f4cd77;
+}
+
+.listing-photos {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin:10px 0;
+}
+
+.listing-photos img {
+  width:85px;
+  height:68px;
+  object-fit:cover;
+  border-radius:7px;
+  flex-shrink:0;
+}
+
+.empty {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.note {
+  color:#8492a7;
+  font-size:10px;
+  line-height:1.7;
+  margin-top:15px;
+}
+
+.hidden {display:none!important}
+
+.access-panel {
+  padding:28px;
+  text-align:center;
+}
+
+.access-panel h2 {margin-bottom:10px}
+
+.access-panel a {
+  display:inline-block;
+  background:var(--gold);
+  color:#17130b;
+  padding:12px 18px;
+  border-radius:8px;
+  font-weight:900;
+  font-size:12px;
+  margin-top:12px;
+}
+
+.bottom-navigation {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:68px;
+  background:rgba(12,19,30,.98);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:9999;
+  padding:7px 5px;
+  padding-bottom:max(7px,env(safe-area-inset-bottom));
+  box-shadow:0 -5px 20px rgba(0,0,0,.35);
+  backdrop-filter:blur(15px);
+}
+
+.bottom-navigation a {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#8995a8;
+  font-size:10px;
+  font-weight:600;
+}
+
+.bottom-navigation a.active {color:var(--gold)}
+
+.nav-icon {
+  font-size:21px;
+  line-height:1.2;
+}
+
+.bottom-navigation a.sell-nav .nav-icon {
+  background:var(--gold);
+  color:#17130b;
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  margin-top:-17px;
+}
+
+.footer-note {
+  color:#718096;
+  text-align:center;
+  font-size:10px;
+  padding:25px 0 5px;
+}
+
+@media(max-width:760px) {
+  .layout {grid-template-columns:1fr}
+  .container {margin:22px auto}
+  .welcome h1 {font-size:23px}
+  .panel {padding:17px}
+}
+
+@media(max-width:420px) {
+  .stats {gap:7px}
+  .stat-card {padding:12px 9px}
+  .stat-number {font-size:21px}
+  .stat-label {font-size:9px}
+  .header-actions {gap:8px}
+  .header-actions a {font-size:10px}
+  .header-actions button {padding:9px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-<a href="/" class="logo">JICK<span>MARKET</span></a>
-<div class="header-actions">
-<a href="/">Visit marketplace</a>
-<button id="logoutButton" type="button">Logout</button>
-</div>
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      JICK<span>MARKET</span>
+      <small>SELLER CENTRE</small>
+    </a>
+
+    <div class="header-actions">
+      <a href="/">Marketplace</a>
+      <button id="logoutButton" type="button">Logout</button>
+    </div>
+  </div>
 </header>
 
 <main class="container">
 
 <section class="welcome">
-<h1>Seller Dashboard</h1>
-<p id="welcomeText">Manage your JickMarket listings.</p>
+  <span class="eyebrow">SELLER CENTRE</span>
+  <h1>My Dashboard</h1>
+  <p id="welcomeText">Manage your JickMarket listings.</p>
 </section>
 
-<div id="accessMessage" class="panel hidden">
-<h2>Seller access required</h2>
-<p class="empty">This dashboard is available to seller accounts. Please sign in with a seller account.</p>
-<a href="/account.html">Go to account page</a>
+<div id="accessMessage" class="panel access-panel hidden">
+  <h2>Seller access required</h2>
+  <p class="empty">
+    This dashboard is available to seller accounts.
+    Please sign in with a seller account.
+  </p>
+  <a href="/account.html">Go to account page</a>
 </div>
 
-<div id="dashboard" class="layout hidden">
+<div id="dashboard" class="hidden">
 
-<section class="panel">
-<h2>＋ Create a new listing</h2>
+  <section class="stats">
+    <div class="stat-card">
+      <span class="stat-icon">▤</span>
+      <strong class="stat-number" id="totalListings">0</strong>
+      <span class="stat-label">Total Listings</span>
+    </div>
 
-<form id="listingForm">
+    <div class="stat-card">
+      <span class="stat-icon">✓</span>
+      <strong class="stat-number" id="activeListings">0</strong>
+      <span class="stat-label">Active Listings</span>
+    </div>
 
-<label for="title">Listing title</label>
-<input id="title" maxlength="150" minlength="5" required placeholder="Example: Toyota Corolla 2020">
+    <div class="stat-card">
+      <span class="stat-icon">◷</span>
+      <strong class="stat-number" id="pendingListings">0</strong>
+      <span class="stat-label">Pending Review</span>
+    </div>
+  </section>
 
-<label for="category">Category</label>
-<select id="category" required>
-<option value="">Choose a category</option>
-<option>Gold & Jewellery</option>
-<option>Real Estate</option>
-<option>Vehicles</option>
-<option>Electronics</option>
-<option>Fashion</option>
-<option>Agriculture</option>
-<option>Business</option>
-<option>Professionals</option>
-<option>Events</option>
-<option>Other Services</option>
-</select>
+  <div class="layout">
 
-<label for="description">Description</label>
-<textarea id="description" minlength="20" maxlength="5000" required placeholder="Describe what you are offering, its condition and important details."></textarea>
+    <section class="panel">
+      <h2>＋ Create a new listing</h2>
 
-<label for="price">Price (GHS)</label>
-<input id="price" type="number" min="0" step="0.01" placeholder="Example: 2500">
+      <form id="listingForm">
 
-<label for="priceType">Price type</label>
-<select id="priceType" required>
-<option value="fixed">Fixed price</option>
-<option value="negotiable">Negotiable</option>
-<option value="contact">Contact for price</option>
-</select>
+        <label for="title">Listing title</label>
+        <input id="title" maxlength="150" minlength="5" required
+          placeholder="Example: Toyota Corolla 2020">
 
-<label for="location">Location</label>
-<input id="location" maxlength="150" required placeholder="Example: Accra, East Legon">
+        <label for="category">Category</label>
+        <select id="category" required>
+          <option value="">Choose a category</option>
+          <option>Gold & Jewellery</option>
+          <option>Real Estate</option>
+          <option>Vehicles</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Agriculture</option>
+          <option>Business</option>
+          <option>Professionals</option>
+          <option>Events</option>
+          <option>Other Services</option>
+        </select>
 
-<label for="contactPhone">Contact phone number</label>
-<input id="contactPhone" type="tel" maxlength="25" placeholder="Example: 0240000000">
+        <label for="description">Description</label>
+        <textarea id="description" minlength="20" maxlength="5000"
+          required placeholder="Describe what you are offering, its condition and important details."></textarea>
 
-<label for="listingImages">Listing photos (maximum 5)</label>
-<div class="upload-box">
-<input
-id="listingImages"
-type="file"
-accept="image/jpeg,image/png,image/webp"
-multiple
->
-<p>Choose up to 5 photos. JPEG, PNG or WEBP only.</p>
-<p>Maximum size: 5 MB per photo.</p>
+        <label for="price">Price (GHS)</label>
+        <input id="price" type="number" min="0" step="0.01"
+          placeholder="Example: 2500">
+
+        <label for="priceType">Price type</label>
+        <select id="priceType" required>
+          <option value="fixed">Fixed price</option>
+          <option value="negotiable">Negotiable</option>
+          <option value="contact">Contact for price</option>
+        </select>
+
+        <label for="location">Location</label>
+        <input id="location" maxlength="150" required
+          placeholder="Example: Accra, East Legon">
+
+        <label for="contactPhone">Contact phone number</label>
+        <input id="contactPhone" type="tel" maxlength="25"
+          placeholder="Example: 0240000000">
+
+        <label for="listingImages">Listing photos (maximum 5)</label>
+
+        <div class="upload-box">
+          <input id="listingImages" type="file"
+            accept="image/jpeg,image/png,image/webp" multiple>
+          <p>Choose up to 5 photos. JPEG, PNG or WEBP only.</p>
+          <p>Maximum size: 5 MB per photo.</p>
+        </div>
+
+        <div id="imagePreview" class="preview-grid"></div>
+
+        <button class="primary" id="submitButton" type="submit">
+          Submit listing for review
+        </button>
+
+        <div id="formMessage" class="message"
+          role="status" aria-live="polite"></div>
+
+        <p class="note">
+          Your listing will be submitted for administrator review.
+          It will not appear publicly until approved. Do not include
+          bank account details or sensitive personal information.
+        </p>
+
+      </form>
+    </section>
+
+    <section class="panel">
+
+      <div class="panel-heading">
+        <h2>My listings</h2>
+        <span id="listingCountLabel">0 listings</span>
+      </div>
+
+      <div id="myListings">
+        <p class="empty">Loading your listings...</p>
+      </div>
+
+      <button class="secondary" id="refreshButton" type="button">
+        ↻ Refresh listings
+      </button>
+
+      <p class="note">
+        Pending listings are awaiting review.
+        Active listings have been approved.
+        Rejected listings need attention.
+      </p>
+
+    </section>
+
+  </div>
+
 </div>
 
-<div id="imagePreview" class="preview-grid"></div>
-
-<button class="primary" id="submitButton" type="submit">
-Submit listing for review
-</button>
-
-<div id="formMessage" class="message" role="status" aria-live="polite"></div>
-
-<p class="note">
-Your listing will be submitted for administrator review. It will not appear publicly until approved. Do not include bank account details or sensitive personal information in your listing.
-</p>
-
-</form>
-</section>
-
-<section class="panel">
-<h2>My listings</h2>
-<div id="myListings">
-<p class="empty">Loading your listings...</p>
+<div class="footer-note">
+  © <span id="year"></span> JickMarket Ghana. Seller Centre.
 </div>
-<button class="primary" id="refreshButton" type="button">Refresh listings</button>
-<p class="note">Pending listings are awaiting review. Active listings have been approved. Rejected listings need attention.</p>
-</section>
 
-</div>
 </main>
+
+<nav class="bottom-navigation" aria-label="Seller navigation">
+  <a href="/">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </a>
+
+  <a href="/favourites.html">
+    <span class="nav-icon">♡</span>
+    <span>Favourites</span>
+  </a>
+
+  <a href="/seller-dashboard.html" class="active sell-nav">
+    <span class="nav-icon">＋</span>
+    <span>Sell</span>
+  </a>
+
+  <a href="/notifications.html">
+    <span class="nav-icon">♧</span>
+    <span>Alerts</span>
+  </a>
+
+  <a href="/account.html">
+    <span class="nav-icon">♙</span>
+    <span>Account</span>
+  </a>
+</nav>
 
 <script>
 (() => {
+"use strict";
+
 const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
 const BUCKET = "listing-images";
@@ -192,6 +705,9 @@ const imagePreview = document.getElementById("imagePreview");
 let currentUser = null;
 let selectedImages = [];
 let previewUrls = [];
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 
 function showFormMessage(text, type) {
   formMessage.textContent = text;
@@ -276,6 +792,7 @@ imageInput.addEventListener("change", () => {
 
   for (const file of combined) {
     const key = file.name + "|" + file.size + "|" + file.lastModified;
+
     if (!seen.has(key)) {
       seen.add(key);
       unique.push(file);
@@ -316,6 +833,7 @@ async function uploadImages() {
 
   for (const file of selectedImages) {
     const extension = file.name.split(".").pop().toLowerCase();
+
     const safeExtension = ["jpg", "jpeg", "png", "webp"].includes(extension)
       ? extension
       : "jpg";
@@ -336,6 +854,7 @@ async function uploadImages() {
       for (const uploadedPath of uploadedPaths) {
         await db.storage.from(BUCKET).remove([uploadedPath]);
       }
+
       throw error;
     }
 
@@ -368,14 +887,30 @@ async function loadListings() {
     return;
   }
 
-  if (!data || data.length === 0) {
+  const listings = data || [];
+
+  const total = listings.length;
+  const active = listings.filter(item => item.status === "active").length;
+  const pending = listings.filter(item => item.status === "pending").length;
+
+  document.getElementById("totalListings").textContent = total;
+  document.getElementById("activeListings").textContent = active;
+  document.getElementById("pendingListings").textContent = pending;
+
+  document.getElementById("listingCountLabel").textContent =
+    total + (total === 1 ? " listing" : " listings");
+
+  if (listings.length === 0) {
     myListings.innerHTML =
       '<p class="empty">You have not submitted any listings yet. Create your first listing using the form.</p>';
     return;
   }
 
-  myListings.innerHTML = data.map(listing => {
-    const status = escapeHTML(listing.status);
+  myListings.innerHTML = listings.map(listing => {
+    const status = ["active","pending","rejected"].includes(listing.status)
+      ? listing.status
+      : "pending";
+
     const date = new Date(listing.created_at).toLocaleDateString();
 
     const photos = Array.isArray(listing.image_urls)
@@ -433,6 +968,7 @@ async function initialise() {
     ". Manage your marketplace listings here.";
 
   dashboard.classList.remove("hidden");
+
   await loadListings();
 }
 
@@ -525,6 +1061,7 @@ document.getElementById("listingForm").addEventListener("submit", async event =>
       error.message || "Could not submit your listing. Please try again.",
       "error"
     );
+
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Submit listing for review";
@@ -539,6 +1076,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 });
 
 initialise();
+
 })();
 </script>
 
