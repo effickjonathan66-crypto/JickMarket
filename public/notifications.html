@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>JickMarket | Alerts</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#080d16;
+  --surface:#111a28;
+  --surface2:#192538;
+  --gold:#e7b957;
+  --text:#f5f7fb;
+  --muted:#9ba8ba;
+  --border:rgba(255,255,255,.09);
+}
+
+*{box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:90px;
+}
+
+a {color:inherit;text-decoration:none}
+
+.container {
+  width:min(800px,94%);
+  margin:auto;
+}
+
+.header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,13,22,.97);
+  border-bottom:1px solid var(--border);
+}
+
+.header-inner {
+  min-height:65px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo {
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span {color:var(--gold)}
+
+.logo small {
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.header-link {
+  color:var(--gold);
+  font-size:11px;
+  font-weight:700;
+}
+
+main {padding:25px 0}
+
+.page-heading {
+  margin-bottom:20px;
+}
+
+.eyebrow {
+  color:var(--gold);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.page-heading h1 {
+  font-size:26px;
+  margin:9px 0;
+}
+
+.page-heading p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:linear-gradient(120deg,#302719,#172234);
+  border:1px solid rgba(231,185,87,.2);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:17px;
+}
+
+.summary strong {font-size:13px}
+
+.summary span {
+  color:var(--gold);
+  font-size:11px;
+  font-weight:900;
+}
+
+.actions {
+  display:flex;
+  gap:9px;
+  margin-bottom:18px;
+}
+
+.action-button {
+  flex:1;
+  padding:11px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:white;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.action-button.gold {
+  background:var(--gold);
+  color:#17130b;
+  border-color:var(--gold);
+}
+
+.action-button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.notification-card {
+  display:flex;
+  gap:13px;
+  align-items:flex-start;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:11px;
+}
+
+.notification-card.unread {
+  border-color:rgba(231,185,87,.38);
+  background:linear-gradient(110deg,#172437,#111a28);
+}
+
+.notification-icon {
+  flex-shrink:0;
+  width:39px;
+  height:39px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  background:rgba(231,185,87,.12);
+  color:var(--gold);
+  font-size:19px;
+}
+
+.notification-content {
+  flex:1;
+  min-width:0;
+}
+
+.notification-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.notification-top h3 {
+  font-size:13px;
+  margin:0;
+  line-height:1.5;
+}
+
+.unread-dot {
+  width:8px;
+  height:8px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:var(--gold);
+}
+
+.notification-message {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+  margin:7px 0;
+  overflow-wrap:anywhere;
+}
+
+.notification-date {
+  color:#718096;
+  font-size:10px;
+}
+
+.notification-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:11px;
+}
+
+.read-label {
+  color:#8c9bb0;
+  font-size:10px;
+}
+
+.read-button {
+  border:1px solid rgba(231,185,87,.25);
+  background:rgba(231,185,87,.09);
+  color:var(--gold);
+  padding:7px 10px;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.read-button:disabled {
+  opacity:.5;
+  cursor:wait;
+}
+
+.empty-state {
+  text-align:center;
+  padding:40px 18px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+
+.empty-icon {
+  font-size:40px;
+  color:var(--gold);
+}
+
+.empty-state h2 {
+  font-size:17px;
+  margin:12px 0 8px;
+}
+
+.empty-state p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.message {
+  padding:12px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:14px;
+}
+
+.error {
+  background:#3a1d25;
+  color:#ffaaaa;
+}
+
+.loading {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px;
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+}
+
+.hidden {display:none!important}
+
+.footer-note {
+  color:#718096;
+  text-align:center;
+  font-size:10px;
+  padding:25px 0 5px;
+}
+
+.bottom-navigation {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:68px;
+  background:rgba(12,19,30,.98);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:9999;
+  padding:7px 5px;
+  padding-bottom:max(7px,env(safe-area-inset-bottom));
+  box-shadow:0 -5px 20px rgba(0,0,0,.35);
+  backdrop-filter:blur(15px);
+}
+
+.bottom-navigation a {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#8995a8;
+  font-size:10px;
+  font-weight:600;
+}
+
+.bottom-navigation a.active {color:var(--gold)}
+
+.nav-icon {
+  font-size:21px;
+  line-height:1.2;
+}
+
+.bottom-navigation a.sell-nav .nav-icon {
+  background:var(--gold);
+  color:#17130b;
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  margin-top:-17px;
+}
+
+@media(min-width:650px) {
+  .bottom-navigation {
+    max-width:520px;
+    left:50%;
+    transform:translateX(-50%);
+    border:1px solid var(--border);
+    border-radius:16px 16px 0 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      JICK<span>MARKET</span>
+      <small>GHANA'S MARKETPLACE</small>
+    </a>
+    <a href="/account.html" class="header-link">My Account →</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-heading">
+    <span class="eyebrow">STAY UPDATED</span>
+    <h1>♧ My Alerts</h1>
+    <p>Important updates about your JickMarket account and activities.</p>
+  </section>
+
+  <div class="summary">
+    <strong>Your notifications</strong>
+    <span id="unreadCount">0 UNREAD</span>
+  </div>
+
+  <div id="pageMessage" class="message error hidden"></div>
+
+  <div class="actions">
+    <button id="refreshButton" class="action-button" type="button">
+      ↻ Refresh
+    </button>
+
+    <button id="markAllButton" class="action-button gold" type="button">
+      ✓ Mark all read
+    </button>
+  </div>
+
+  <div id="notificationsList">
+    <div class="loading">Loading your notifications...</div>
+  </div>
+
+  <div id="emptyState" class="empty-state hidden">
+    <div class="empty-icon">♧</div>
+    <h2>You're all caught up!</h2>
+    <p>You don't have any notifications yet. New updates will appear here.</p>
+  </div>
+
+  <div class="footer-note">
+    © <span id="year"></span> JickMarket Ghana. All rights reserved.
+  </div>
+
+</main>
+
+<nav class="bottom-navigation" aria-label="Customer navigation">
+  <a href="/">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </a>
+
+  <a href="/favourites.html">
+    <span class="nav-icon">♡</span>
+    <span>Favourites</span>
+  </a>
+
+  <a href="/seller-dashboard.html" class="sell-nav">
+    <span class="nav-icon">＋</span>
+    <span>Sell</span>
+  </a>
+
+  <a href="/notifications.html" class="active">
+    <span class="nav-icon">♧</span>
+    <span>Alerts</span>
+  </a>
+
+  <a href="/account.html">
+    <span class="nav-icon">♙</span>
+    <span>Account</span>
+  </a>
+</nav>
+
+<script>
+"use strict";
+
+(() => {
+
+const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const notificationsList = document.getElementById("notificationsList");
+const emptyState = document.getElementById("emptyState");
+const unreadCount = document.getElementById("unreadCount");
+const pageMessage = document.getElementById("pageMessage");
+const markAllButton = document.getElementById("markAllButton");
+
+let currentUser = null;
+let currentNotifications = [];
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function showError(message) {
+  pageMessage.textContent = message;
+  pageMessage.classList.remove("hidden");
+}
+
+function hideError() {
+  pageMessage.textContent = "";
+  pageMessage.classList.add("hidden");
+}
+
+function formatDate(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("en-GH", {
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+function notificationIcon(title) {
+  const text = String(title || "").toLowerCase();
+
+  if (text.includes("listing")) return "▤";
+  if (text.includes("account")) return "♙";
+  if (text.includes("verification")) return "✓";
+  if (text.includes("message")) return "✉";
+
+  return "♧";
+}
+
+function updateUnreadCount() {
+  const unread = currentNotifications.filter(
+    notification => !notification.is_read
+  ).length;
+
+  unreadCount.textContent = unread + " UNREAD";
+
+  markAllButton.disabled = unread === 0;
+}
+
+function renderNotifications() {
+  updateUnreadCount();
+
+  if (currentNotifications.length === 0) {
+    notificationsList.innerHTML = "";
+    emptyState.classList.remove("hidden");
+    return;
+  }
+
+  emptyState.classList.add("hidden");
+
+  notificationsList.innerHTML = currentNotifications.map(notification => {
+    const unread = !notification.is_read;
+
+    return `
+      <article class="notification-card ${unread ? "unread" : ""}">
+        <div class="notification-icon">
+          ${notificationIcon(notification.title)}
+        </div>
+
+        <div class="notification-content">
+
+          <div class="notification-top">
+            <h3>${escapeHTML(notification.title || "JickMarket update")}</h3>
+            ${unread ? '<span class="unread-dot"></span>' : ''}
+          </div>
+
+          <p class="notification-message">
+            ${escapeHTML(notification.message || "")}
+          </p>
+
+          <div class="notification-date">
+            ${escapeHTML(formatDate(notification.created_at))}
+          </div>
+
+          <div class="notification-footer">
+            <span class="read-label">
+              ${unread ? "● Unread" : "✓ Read"}
+            </span>
+
+            ${
+              unread
+              ? `<button class="read-button"
+                  type="button"
+                  data-read-id="${escapeHTML(notification.id)}">
+                  Mark as read
+                </button>`
+              : ""
+            }
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  notificationsList.querySelectorAll("[data-read-id]").forEach(button => {
+    button.addEventListener("click", async () => {
+      await markAsRead(button.dataset.readId, button);
+    });
+  });
+}
+
+async function loadNotifications() {
+  if (!currentUser) return;
+
+  hideError();
+
+  notificationsList.innerHTML =
+    '<div class="loading">Loading your notifications...</div>';
+
+  const { data, error } = await db
+    .from("notifications")
+    .select("*")
+    .eq("recipient_id", currentUser.id)
+    .order("created_at", { ascending:false })
+    .limit(100);
+
+  if (error) {
+    notificationsList.innerHTML = "";
+    showError(
+      "Could not load notifications: " + error.message
+    );
+    return;
+  }
+
+  currentNotifications = data || [];
+
+  renderNotifications();
+}
+
+async function markAsRead(id, button) {
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  const { error } = await db
+    .from("notifications")
+    .update({ is_read:true })
+    .eq("id", id)
+    .eq("recipient_id", currentUser.id);
+
+  if (error) {
+    button.disabled = false;
+    button.textContent = "Mark as read";
+    showError("Could not update notification: " + error.message);
+    return;
+  }
+
+  currentNotifications = currentNotifications.map(notification => {
+    if (String(notification.id) === String(id)) {
+      return {...notification, is_read:true};
+    }
+
+    return notification;
+  });
+
+  renderNotifications();
+}
+
+async function markAllAsRead() {
+  if (!currentUser) return;
+
+  const unread = currentNotifications.filter(
+    notification => !notification.is_read
+  );
+
+  if (unread.length === 0) return;
+
+  markAllButton.disabled = true;
+  markAllButton.textContent = "Updating...";
+
+  const { error } = await db
+    .from("notifications")
+    .update({ is_read:true })
+    .eq("recipient_id", currentUser.id)
+    .eq("is_read", false);
+
+  if (error) {
+    showError("Could not mark notifications as read: " + error.message);
+  } else {
+    currentNotifications = currentNotifications.map(notification => ({
+      ...notification,
+      is_read:true
+    }));
+
+    renderNotifications();
+  }
+
+  markAllButton.textContent = "✓ Mark all read";
+  updateUnreadCount();
+}
+
+async function initialise() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    notificationsList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">♙</div>
+        <h2>Sign in to view your alerts</h2>
+        <p>Your notifications are connected to your JickMarket account.</p>
+        <a href="/account.html" class="header-link">Go to account →</a>
+      </div>
+    `;
+
+    markAllButton.disabled = true;
+    return;
+  }
+
+  currentUser = data.session.user;
+
+  await loadNotifications();
+}
+
+document.getElementById("refreshButton").addEventListener(
+  "click",
+  loadNotifications
+);
+
+markAllButton.addEventListener("click", markAllAsRead);
+
+initialise();
+
+})();
+</script>
+
+</body>
+</html>
