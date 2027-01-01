@@ -2,270 +2,522 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#14243a">
-  <title>My Favourites | JickMarket</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>JickMarket | My Favourites</title>
 
-  <style>
-    .favourites-container {
-      max-width: 1150px;
-      margin: 40px auto;
-      padding: 20px;
-    }
+<style>
+:root {
+  --bg:#080d16;
+  --surface:#111a28;
+  --surface2:#192538;
+  --gold:#e7b957;
+  --text:#f5f7fb;
+  --muted:#9ba8ba;
+  --border:rgba(255,255,255,.09);
+}
 
-    .favourites-heading {
-      color: #14243a;
-      margin-bottom: 10px;
-    }
+*{box-sizing:border-box}
 
-    .favourites-intro {
-      color: #666;
-      margin-bottom: 25px;
-    }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:90px;
+}
 
-    .favourites-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 22px;
-    }
+a {color:inherit;text-decoration:none}
 
-    .favourite-card {
-      background: #fff;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 18px rgba(0,0,0,.08);
-    }
+.container {
+  width:min(850px,94%);
+  margin:auto;
+}
 
-    .favourite-card img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      background: #eee;
-    }
+.header {
+  background:rgba(8,13,22,.97);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
 
-    .favourite-info {
-      padding: 18px;
-    }
+.header-inner {
+  min-height:65px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
 
-    .favourite-info h3 {
-      color: #14243a;
-      margin: 8px 0;
-    }
+.logo {
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
 
-    .favourite-price {
-      color: #b58b36;
-      font-weight: bold;
-      margin: 12px 0;
-    }
+.logo span {color:var(--gold)}
 
-    .favourite-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 15px;
-    }
+.logo small {
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
 
-    .favourite-actions a,
-    .remove-button {
-      border: 0;
-      border-radius: 6px;
-      padding: 11px 14px;
-      text-decoration: none;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
-    }
+.back-link {
+  color:var(--gold);
+  font-size:12px;
+  font-weight:700;
+}
 
-    .view-button {
-      background: #14243a;
-      color: white;
-    }
+main {padding:25px 0}
 
-    .remove-button {
-      background: #fce8e8;
-      color: #b42318;
-    }
+.page-heading {
+  margin-bottom:22px;
+}
 
-    .empty-favourites {
-      text-align: center;
-      padding: 55px 20px;
-      background: #fff;
-      border-radius: 12px;
-    }
+.eyebrow {
+  color:var(--gold);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
 
-    .empty-favourites h2 {
-      color: #14243a;
-    }
+.page-heading h1 {
+  font-size:26px;
+  margin:9px 0;
+}
 
-    .browse-button {
-      display: inline-block;
-      margin-top: 15px;
-      padding: 13px 20px;
-      background: #b58b36;
-      color: white;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
-    }
-  </style>
+.page-heading p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:linear-gradient(120deg,#302719,#172234);
+  border:1px solid rgba(231,185,87,.2);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:18px;
+}
+
+.summary strong {
+  font-size:14px;
+}
+
+.summary span {
+  color:var(--gold);
+  font-size:12px;
+  font-weight:800;
+}
+
+.favourites-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.favourite-card {
+  min-width:0;
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+}
+
+.listing-image {
+  width:100%;
+  height:145px;
+  object-fit:cover;
+  display:block;
+  background:var(--surface2);
+}
+
+.image-placeholder {
+  height:145px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#1c2b40,#111a28);
+  color:var(--gold);
+  font-size:35px;
+}
+
+.card-content {
+  padding:12px;
+}
+
+.category {
+  display:inline-block;
+  color:var(--gold);
+  background:rgba(231,185,87,.1);
+  border:1px solid rgba(231,185,87,.17);
+  border-radius:20px;
+  padding:5px 8px;
+  font-size:9px;
+  margin-bottom:9px;
+}
+
+.card-content h3 {
+  color:white;
+  font-size:13px;
+  line-height:1.4;
+  margin:0 0 9px;
+  overflow-wrap:anywhere;
+}
+
+.price {
+  color:var(--gold);
+  font-size:14px;
+  font-weight:900;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+
+.location {
+  color:var(--muted);
+  font-size:10px;
+  margin:7px 0 12px;
+  overflow-wrap:anywhere;
+}
+
+.card-actions {
+  display:flex;
+  gap:7px;
+}
+
+.card-actions a,
+.card-actions button {
+  flex:1;
+  min-width:0;
+  text-align:center;
+  border:0;
+  border-radius:8px;
+  padding:10px 5px;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.view-button {
+  background:var(--gold);
+  color:#17130b;
+}
+
+.remove-button {
+  background:#34202a;
+  color:#ff9999;
+  border:1px solid rgba(255,120,120,.2);
+}
+
+.empty-state {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:15px;
+  text-align:center;
+  padding:40px 18px;
+}
+
+.empty-icon {
+  font-size:43px;
+  color:var(--gold);
+}
+
+.empty-state h2 {
+  font-size:18px;
+  margin:12px 0 8px;
+}
+
+.empty-state p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.explore-button {
+  display:inline-block;
+  background:var(--gold);
+  color:#17130b;
+  padding:12px 18px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:900;
+  margin-top:12px;
+}
+
+.bottom-navigation {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:68px;
+  background:rgba(12,19,30,.98);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:9999;
+  padding:7px 5px;
+  padding-bottom:max(7px,env(safe-area-inset-bottom));
+  box-shadow:0 -5px 20px rgba(0,0,0,.35);
+  backdrop-filter:blur(15px);
+}
+
+.bottom-navigation a {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#8995a8;
+  font-size:10px;
+  font-weight:600;
+}
+
+.bottom-navigation a.active {color:var(--gold)}
+
+.nav-icon {
+  font-size:21px;
+  line-height:1.2;
+}
+
+.bottom-navigation a.sell-nav .nav-icon {
+  background:var(--gold);
+  color:#17130b;
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  margin-top:-17px;
+}
+
+.footer-note {
+  color:#718096;
+  text-align:center;
+  font-size:10px;
+  padding:25px 0 5px;
+}
+
+@media(min-width:650px) {
+  .favourites-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .listing-image,.image-placeholder {
+    height:175px;
+  }
+
+  .bottom-navigation {
+    max-width:520px;
+    left:50%;
+    transform:translateX(-50%);
+    border:1px solid var(--border);
+    border-radius:16px 16px 0 0;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="container">
-      <a href="index.html" class="logo">JICKMARKET</a>
-    </div>
-  </header>
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      JICK<span>MARKET</span>
+      <small>GHANA'S MARKETPLACE</small>
+    </a>
+    <a href="index.html" class="back-link">← Marketplace</a>
+  </div>
+</header>
 
-  <main class="favourites-container">
+<main class="container">
 
-    <h1 class="favourites-heading">My Favourites ❤️</h1>
+  <section class="page-heading">
+    <span class="eyebrow">YOUR SAVED COLLECTION</span>
+    <h1>♡ My Favourites</h1>
+    <p>Keep track of products, properties and services you are interested in.</p>
+  </section>
 
-    <p class="favourites-intro">
-      Your saved marketplace listings are displayed here.
-    </p>
+  <div class="summary">
+    <strong>Saved listings</strong>
+    <span id="favouriteCount">0 ITEMS</span>
+  </div>
 
-    <div id="favouritesGrid" class="favourites-grid"></div>
+  <div id="favouritesGrid" class="favourites-grid"></div>
 
-  </main>
+  <div id="emptyState" class="empty-state hidden">
+    <div class="empty-icon">♡</div>
+    <h2>No favourites yet</h2>
+    <p>Explore JickMarket and save listings you love. They will appear here.</p>
+    <a href="index.html" class="explore-button">Explore Marketplace →</a>
+  </div>
 
-  <script>
-    const STORAGE_KEY = "jickmarket_favourites";
+  <div class="footer-note">
+    © <span id="year"></span> JickMarket Ghana. Discover. Connect. Trade.
+  </div>
 
-    const grid = document.getElementById("favouritesGrid");
+</main>
 
-    function getFavourites() {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(STORAGE_KEY) || "[]"
+<nav class="bottom-navigation" aria-label="Customer navigation">
+  <a href="index.html">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </a>
+
+  <a href="favourites.html" class="active">
+    <span class="nav-icon">♡</span>
+    <span>Favourites</span>
+  </a>
+
+  <a href="seller-dashboard.html" class="sell-nav">
+    <span class="nav-icon">＋</span>
+    <span>Sell</span>
+  </a>
+
+  <a href="notifications.html">
+    <span class="nav-icon">♧</span>
+    <span>Alerts</span>
+  </a>
+
+  <a href="account.html">
+    <span class="nav-icon">♙</span>
+    <span>Account</span>
+  </a>
+</nav>
+
+<script>
+"use strict";
+
+(() => {
+  const STORAGE_KEY = "jickmarket_favourites";
+
+  const grid = document.getElementById("favouritesGrid");
+  const emptyState = document.getElementById("emptyState");
+  const count = document.getElementById("favouriteCount");
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  function getFavourites() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+      );
+
+      return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveFavourites(items) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function safeImage(url) {
+    if (typeof url !== "string") return "";
+
+    try {
+      const parsed = new URL(url, window.location.origin);
+
+      if (parsed.protocol === "https:" || parsed.origin === window.location.origin) {
+        return parsed.href;
+      }
+    } catch (error) {}
+
+    return "";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    })[character]);
+  }
+
+  function renderFavourites() {
+    const favourites = getFavourites();
+
+    count.textContent =
+      favourites.length + (favourites.length === 1 ? " ITEM" : " ITEMS");
+
+    grid.innerHTML = "";
+
+    if (favourites.length === 0) {
+      emptyState.classList.remove("hidden");
+      return;
+    }
+
+    emptyState.classList.add("hidden");
+
+    favourites.forEach(item => {
+      if (!item || item.id === undefined || item.id === null) return;
+
+      const card = document.createElement("article");
+      card.className = "favourite-card";
+
+      const image = safeImage(item.image);
+
+      const imageHTML = image
+        ? `<img class="listing-image" src="${escapeHTML(image)}" alt="${escapeHTML(item.title || "Marketplace listing")}" loading="lazy">`
+        : `<div class="image-placeholder">◇</div>`;
+
+      const price = item.price !== undefined && item.price !== null && item.price !== ""
+        ? "GH₵ " + escapeHTML(item.price)
+        : "Contact seller";
+
+      card.innerHTML = `
+        ${imageHTML}
+        <div class="card-content">
+          <span class="category">${escapeHTML(item.category || "Marketplace")}</span>
+          <h3>${escapeHTML(item.title || "Untitled listing")}</h3>
+          <div class="price">${price}</div>
+          <p class="location">⌖ ${escapeHTML(item.location || "Ghana")}</p>
+          <div class="card-actions">
+            <a class="view-button" href="listing-details.html?id=${encodeURIComponent(item.id)}">View Listing</a>
+            <button class="remove-button" type="button" data-remove-id="${escapeHTML(item.id)}">Remove</button>
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll("[data-remove-id]").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-remove-id");
+
+        const updated = getFavourites().filter(
+          item => String(item.id) !== String(id)
         );
 
-        return Array.isArray(saved) ? saved : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveFavourites(favourites) {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(favourites)
-      );
-    }
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
-    }
-
-    function formatPrice(price) {
-      if (price === null || price === undefined || price === "") {
-        return "Contact seller for price";
-      }
-
-      const amount = Number(price);
-
-      if (!Number.isFinite(amount)) {
-        return "Contact seller for price";
-      }
-
-      return "GH₵ " + amount.toLocaleString("en-GH");
-    }
-
-    function renderFavourites() {
-      const favourites = getFavourites();
-
-      if (favourites.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-favourites">
-            <h2>No favourites yet</h2>
-            <p>Save listings you like and find them here later.</p>
-            <a href="index.html" class="browse-button">
-              Browse Marketplace
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = favourites.map(item => {
-        const image = typeof item.image === "string" &&
-          item.image.startsWith("https://")
-          ? item.image
-          : "";
-
-        return `
-          <article class="favourite-card">
-
-            ${
-              image
-                ? `<img src="${escapeHTML(image)}"
-                     alt="${escapeHTML(item.title)}">`
-                : `<div style="height:190px;display:grid;place-items:center;background:#eee;">
-                     No image available
-                   </div>`
-            }
-
-            <div class="favourite-info">
-
-              <small>${escapeHTML(item.category)}</small>
-
-              <h3>${escapeHTML(item.title)}</h3>
-
-              <p class="favourite-price">
-                ${escapeHTML(formatPrice(item.price))}
-              </p>
-
-              <p>📍 ${escapeHTML(item.location || "Location not provided")}</p>
-
-              <div class="favourite-actions">
-
-                <a
-                  class="view-button"
-                  href="listing-details.html?id=${encodeURIComponent(item.id)}"
-                >
-                  View Details
-                </a>
-
-                <button
-                  class="remove-button"
-                  type="button"
-                  data-remove="${escapeHTML(item.id)}"
-                >
-                  Remove
-                </button>
-
-              </div>
-
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      grid.querySelectorAll("[data-remove]").forEach(button => {
-        button.addEventListener("click", () => {
-          const id = button.dataset.remove;
-
-          const updated = getFavourites().filter(
-            item => String(item.id) !== String(id)
-          );
-
-          saveFavourites(updated);
-          renderFavourites();
-        });
+        saveFavourites(updated);
+        renderFavourites();
       });
-    }
+    });
+  }
 
-    renderFavourites();
-  </script>
+  window.addEventListener("storage", event => {
+    if (event.key === STORAGE_KEY) {
+      renderFavourites();
+    }
+  });
+
+  renderFavourites();
+})();
+</script>
 
 </body>
 </html>
