@@ -196,6 +196,125 @@ app.get("/api/admin/dashboard", authenticateAdmin, async (req, res) => {
   }
 });
 
+// Get seller accounts and their verification status.
+app.get(
+  "/api/admin/sellers",
+  authenticateAdmin,
+  async (req, res) => {
+    try {
+      const [profiles, verifications] = await Promise.all([
+        supabaseAdminRequest(
+          "profiles?select=id,full_name,phone,account_type&account_type=eq.seller&order=created_at.desc&limit=500"
+        ),
+        supabaseAdminRequest(
+          "seller_verifications?select=seller_id,verified,verified_at"
+        )
+      ]);
+
+      const verificationMap = {};
+
+      for (const item of verifications) {
+        verificationMap[item.seller_id] = {
+          verified: item.verified,
+          verified_at: item.verified_at
+        };
+      }
+
+      const sellers = profiles.map(seller => ({
+        id: seller.id,
+        full_name: seller.full_name,
+        phone: seller.phone,
+        verified: Boolean(
+          verificationMap[seller.id] &&
+          verificationMap[seller.id].verified
+        ),
+        verified_at:
+          verificationMap[seller.id]?.verified_at || null
+      }));
+
+      res.json({
+        success: true,
+        sellers
+      });
+    } catch (error) {
+      console.error("Admin sellers error:", error.message);
+
+      res.status(502).json({
+        success: false,
+        message: "Could not load seller accounts."
+      });
+    }
+  }
+);
+
+// Verify or remove verification from a seller.
+app.patch(
+  "/api/admin/sellers/:id/verification",
+  authenticateAdmin,
+  async (req, res) => {
+    const sellerId = req.params.id;
+    const verified = req.body && req.body.verified;
+
+    if (!validUuid(sellerId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid seller ID."
+      });
+    }
+
+    if (typeof verified !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Verification status must be true or false."
+      });
+    }
+
+    try {
+      const profiles = await supabaseAdminRequest(
+        `profiles?id=eq.${encodeURIComponent(sellerId)}&account_type=eq.seller&select=id`
+      );
+
+      if (!Array.isArray(profiles) || profiles.length === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "Seller account not found."
+        });
+      }
+
+      const rows = await supabaseAdminRequest(
+        "seller_verifications?on_conflict=seller_id",
+        {
+          method: "POST",
+          body: {
+            seller_id: sellerId,
+            verified,
+            verified_at: verified
+              ? new Date().toISOString()
+              : null,
+            updated_at: new Date().toISOString()
+          },
+          prefer: "resolution=merge-duplicates,return=representation"
+        }
+      );
+
+      res.json({
+        success: true,
+        message: verified
+          ? "Seller verified successfully."
+          : "Seller verification removed successfully.",
+        verification: Array.isArray(rows) ? rows[0] : null
+      });
+    } catch (error) {
+      console.error("Seller verification error:", error.message);
+
+      res.status(502).json({
+        success: false,
+        message: "Could not update seller verification."
+      });
+    }
+  }
+);
+
 // Mark notification as read
 app.patch(
   "/api/admin/notifications/:id/read",
