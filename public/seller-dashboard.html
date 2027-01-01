@@ -43,7 +43,21 @@ button:disabled{opacity:.6;cursor:wait}
 .empty{color:#718096;font-size:14px;line-height:1.6}
 .note{font-size:12px;color:#718096;line-height:1.6;margin-top:15px}
 .hidden{display:none!important}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.container{margin:22px auto}.welcome h1{font-size:23px}header{padding:15px 18px}}
+.upload-box{border:2px dashed #cbd5e1;border-radius:10px;padding:17px;text-align:center;background:#fafbfc}
+.upload-box p{font-size:13px;color:#718096;line-height:1.5;margin:8px 0}
+.upload-box input{border:0;padding:8px;background:transparent}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.preview-item{position:relative}
+.preview-item img{width:100%;height:105px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
+.remove-photo{position:absolute;right:5px;top:5px;background:#a52626;color:white;border:0;border-radius:50%;width:25px;height:25px;font-weight:bold;cursor:pointer}
+.listing-photos{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.listing-photos img{width:95px;height:75px;object-fit:cover;border-radius:7px}
+@media(max-width:760px){
+.layout{grid-template-columns:1fr}
+.container{margin:22px auto}
+.welcome h1{font-size:23px}
+header{padding:15px 18px}
+}
 </style>
 </head>
 
@@ -114,11 +128,29 @@ button:disabled{opacity:.6;cursor:wait}
 <label for="contactPhone">Contact phone number</label>
 <input id="contactPhone" type="tel" maxlength="25" placeholder="Example: 0240000000">
 
-<button class="primary" id="submitButton" type="submit">Submit listing for review</button>
+<label for="listingImages">Listing photos (maximum 5)</label>
+<div class="upload-box">
+<input
+id="listingImages"
+type="file"
+accept="image/jpeg,image/png,image/webp"
+multiple
+>
+<p>Choose up to 5 photos. JPEG, PNG or WEBP only.</p>
+<p>Maximum size: 5 MB per photo.</p>
+</div>
+
+<div id="imagePreview" class="preview-grid"></div>
+
+<button class="primary" id="submitButton" type="submit">
+Submit listing for review
+</button>
 
 <div id="formMessage" class="message" role="status" aria-live="polite"></div>
 
-<p class="note">Your listing will be submitted for administrator review. It will not appear publicly until approved. Do not include bank account details or sensitive personal information in your listing.</p>
+<p class="note">
+Your listing will be submitted for administrator review. It will not appear publicly until approved. Do not include bank account details or sensitive personal information in your listing.
+</p>
 
 </form>
 </section>
@@ -139,8 +171,14 @@ button:disabled{opacity:.6;cursor:wait}
 (() => {
 const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+const BUCKET = "listing-images";
+const MAX_IMAGES = 5;
+const MAX_SIZE = 5 * 1024 * 1024;
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const dashboard = document.getElementById("dashboard");
 const accessMessage = document.getElementById("accessMessage");
@@ -148,8 +186,12 @@ const welcomeText = document.getElementById("welcomeText");
 const myListings = document.getElementById("myListings");
 const formMessage = document.getElementById("formMessage");
 const submitButton = document.getElementById("submitButton");
+const imageInput = document.getElementById("listingImages");
+const imagePreview = document.getElementById("imagePreview");
 
 let currentUser = null;
+let selectedImages = [];
+let previewUrls = [];
 
 function showFormMessage(text, type) {
   formMessage.textContent = text;
@@ -180,12 +222,142 @@ function formatPrice(listing) {
     (listing.price_type === "negotiable" ? " (Negotiable)" : "");
 }
 
+function clearPreviewUrls() {
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  previewUrls = [];
+}
+
+function renderImagePreview() {
+  clearPreviewUrls();
+  imagePreview.innerHTML = "";
+
+  selectedImages.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+
+    const item = document.createElement("div");
+    item.className = "preview-item";
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Selected listing photo";
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-photo";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove photo");
+
+    remove.addEventListener("click", () => {
+      selectedImages.splice(index, 1);
+      syncImageInput();
+      renderImagePreview();
+    });
+
+    item.appendChild(img);
+    item.appendChild(remove);
+    imagePreview.appendChild(item);
+  });
+}
+
+function syncImageInput() {
+  const transfer = new DataTransfer();
+
+  selectedImages.forEach(file => transfer.items.add(file));
+
+  imageInput.files = transfer.files;
+}
+
+imageInput.addEventListener("change", () => {
+  const incoming = Array.from(imageInput.files || []);
+  const combined = [...selectedImages, ...incoming];
+  const unique = [];
+  const seen = new Set();
+
+  for (const file of combined) {
+    const key = file.name + "|" + file.size + "|" + file.lastModified;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(file);
+    }
+  }
+
+  if (unique.length > MAX_IMAGES) {
+    showFormMessage("You can upload a maximum of 5 photos.", "error");
+    selectedImages = unique.slice(0, MAX_IMAGES);
+  } else {
+    selectedImages = unique;
+  }
+
+  const validTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  const invalid = selectedImages.find(file =>
+    !validTypes.includes(file.type) || file.size > MAX_SIZE
+  );
+
+  if (invalid) {
+    showFormMessage(
+      "Only JPEG, PNG and WEBP images up to 5 MB each are allowed.",
+      "error"
+    );
+
+    selectedImages = selectedImages.filter(file =>
+      validTypes.includes(file.type) && file.size <= MAX_SIZE
+    );
+  }
+
+  syncImageInput();
+  renderImagePreview();
+});
+
+async function uploadImages() {
+  const urls = [];
+  const uploadedPaths = [];
+
+  for (const file of selectedImages) {
+    const extension = file.name.split(".").pop().toLowerCase();
+    const safeExtension = ["jpg", "jpeg", "png", "webp"].includes(extension)
+      ? extension
+      : "jpg";
+
+    const path =
+      currentUser.id + "/" +
+      crypto.randomUUID() + "." + safeExtension;
+
+    const { error } = await db.storage
+      .from(BUCKET)
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (error) {
+      for (const uploadedPath of uploadedPaths) {
+        await db.storage.from(BUCKET).remove([uploadedPath]);
+      }
+      throw error;
+    }
+
+    uploadedPaths.push(path);
+
+    const { data } = db.storage
+      .from(BUCKET)
+      .getPublicUrl(path);
+
+    urls.push(data.publicUrl);
+  }
+
+  return { urls, uploadedPaths };
+}
+
 async function loadListings() {
-  myListings.innerHTML = '<p class="empty">Loading your listings...</p>';
+  myListings.innerHTML =
+    '<p class="empty">Loading your listings...</p>';
 
   const { data, error } = await db
     .from("listings")
-    .select("id,title,category,price,price_type,location,status,created_at")
+    .select("id,title,category,price,price_type,location,status,created_at,image_urls")
     .eq("seller_id", currentUser.id)
     .order("created_at", { ascending: false });
 
@@ -206,6 +378,19 @@ async function loadListings() {
     const status = escapeHTML(listing.status);
     const date = new Date(listing.created_at).toLocaleDateString();
 
+    const photos = Array.isArray(listing.image_urls)
+      ? listing.image_urls
+      : [];
+
+    const photoHTML = photos.length
+      ? '<div class="listing-photos">' +
+        photos.map(url =>
+          '<img src="' + escapeHTML(url) +
+          '" alt="Listing photo" loading="lazy">'
+        ).join("") +
+        '</div>'
+      : "";
+
     return `
       <article class="listing">
         <h3>${escapeHTML(listing.title)}</h3>
@@ -215,6 +400,7 @@ async function loadListings() {
           ${escapeHTML(formatPrice(listing))}
           <br>Submitted: ${escapeHTML(date)}
         </div>
+        ${photoHTML}
         <span class="status ${status}">${status.toUpperCase()}</span>
       </article>
     `;
@@ -262,7 +448,10 @@ document.getElementById("listingForm").addEventListener("submit", async event =>
   const priceType = document.getElementById("priceType").value;
 
   if (priceType !== "contact" && priceInput === "") {
-    showFormMessage("Please enter a price, or select Contact for price.", "error");
+    showFormMessage(
+      "Please enter a price, or select Contact for price.",
+      "error"
+    );
     return;
   }
 
@@ -273,36 +462,65 @@ document.getElementById("listingForm").addEventListener("submit", async event =>
     return;
   }
 
-  submitButton.disabled = true;
-  submitButton.textContent = "Submitting...";
+  if (selectedImages.length > MAX_IMAGES) {
+    showFormMessage("You can upload a maximum of 5 photos.", "error");
+    return;
+  }
 
-  const listing = {
-    seller_id: currentUser.id,
-    title: document.getElementById("title").value.trim(),
-    category: document.getElementById("category").value,
-    description: document.getElementById("description").value.trim(),
-    price,
-    price_type: priceType,
-    location: document.getElementById("location").value.trim(),
-    contact_phone: document.getElementById("contactPhone").value.trim() || null,
-    status: "pending"
-  };
+  submitButton.disabled = true;
+  submitButton.textContent = "Preparing listing...";
+
+  let uploadedPaths = [];
 
   try {
-    const { error } = await db.from("listings").insert(listing);
+    let imageUrls = [];
+
+    if (selectedImages.length > 0) {
+      submitButton.textContent = "Uploading photos...";
+
+      const uploaded = await uploadImages();
+      imageUrls = uploaded.urls;
+      uploadedPaths = uploaded.uploadedPaths;
+    }
+
+    submitButton.textContent = "Submitting listing...";
+
+    const listing = {
+      seller_id: currentUser.id,
+      title: document.getElementById("title").value.trim(),
+      category: document.getElementById("category").value,
+      description: document.getElementById("description").value.trim(),
+      price,
+      price_type: priceType,
+      location: document.getElementById("location").value.trim(),
+      contact_phone:
+        document.getElementById("contactPhone").value.trim() || null,
+      image_urls: imageUrls,
+      status: "pending"
+    };
+
+    const { error } = await db
+      .from("listings")
+      .insert(listing);
 
     if (error) throw error;
 
     document.getElementById("listingForm").reset();
+    selectedImages = [];
+    renderImagePreview();
 
     showFormMessage(
-      "Your listing was submitted successfully and is awaiting administrator review.",
+      "Your listing and photos were submitted successfully and are awaiting administrator review.",
       "success"
     );
 
     await loadListings();
 
   } catch (error) {
+    if (uploadedPaths.length > 0) {
+      await db.storage.from(BUCKET).remove(uploadedPaths);
+    }
+
     showFormMessage(
       error.message || "Could not submit your listing. Please try again.",
       "error"
