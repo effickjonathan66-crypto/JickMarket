@@ -1,3 +1,4 @@
+
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -95,6 +96,10 @@ document.addEventListener("DOMContentLoaded", () => {
         formatPrice(listing.price, listing.price_type)
       );
 
+      const detailsURL =
+        "listing-details.html?id=" +
+        encodeURIComponent(listing.id);
+
       const images = Array.isArray(listing.image_urls)
         ? listing.image_urls
         : [];
@@ -114,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `
         <article class="listing-card"
                  data-category="${category}">
+
           <div class="listing-visual ${categoryClass(listing.category)}">
             <span class="visual-label">${category}</span>
             ${visual}
@@ -121,11 +127,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <div class="listing-info">
             <span class="listing-type">${category}</span>
+
             <h3>${title}</h3>
+
             <p>${description}</p>
+
             <p><strong>${price}</strong></p>
+
             <p>📍 ${location}</p>
+
+            <a
+              href="${detailsURL}"
+              class="listing-details-link"
+              style="
+                display:inline-block;
+                margin-top:12px;
+                padding:11px 18px;
+                background:#14243a;
+                color:#ffffff;
+                border-radius:6px;
+                text-decoration:none;
+                font-weight:bold;
+              "
+            >
+              View Details →
+            </a>
           </div>
+
         </article>
       `;
     }).join("");
