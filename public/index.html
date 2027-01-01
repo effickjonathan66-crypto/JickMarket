@@ -2,82 +2,671 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b35">
-  <meta name="description" content="JickMarket Ghana - Discover products, properties, vehicles, businesses and trusted professionals.">
-  <title>JickMarket | Ghana's Marketplace</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="JickMarket Ghana - Discover products, properties, vehicles, businesses and trusted professionals.">
+<title>JickMarket | Ghana's Marketplace</title>
+<link rel="stylesheet" href="style.css">
 
-  <style>
-    body {
-      padding-bottom: 76px;
-    }
+<style>
+:root {
+  --bg: #080d16;
+  --surface: #111a28;
+  --surface2: #172234;
+  --gold: #e7b957;
+  --text: #f5f7fb;
+  --muted: #9ba8ba;
+  --border: rgba(255,255,255,.09);
+}
 
-    .bottom-navigation {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      min-height: 68px;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 9999;
-      padding: 7px 5px;
-      padding-bottom: max(7px, env(safe-area-inset-bottom));
-      box-shadow: 0 -3px 15px rgba(0,0,0,0.08);
-    }
+* { box-sizing: border-box; }
 
-    .bottom-navigation a {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: #667085;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 600;
-      min-width: 0;
-    }
+html { scroll-behavior: smooth; }
 
-    .bottom-navigation a .nav-icon {
-      font-size: 21px;
-      line-height: 1.2;
-    }
+body {
+  margin: 0;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: 82px !important;
+}
 
-    .bottom-navigation a.active {
-      color: #b88a35;
-    }
+a { color: inherit; text-decoration: none; }
 
-    .bottom-navigation a.sell-nav .nav-icon {
-      background: #b88a35;
-      color: white;
-      width: 37px;
-      height: 37px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 25px;
-      margin-top: -17px;
-      box-shadow: 0 3px 8px rgba(184,138,53,0.3);
-    }
+.container {
+  width: min(1180px, 94%);
+  margin: auto;
+}
 
-    @media (min-width: 900px) {
-      .bottom-navigation {
-        max-width: 520px;
-        left: 50%;
-        transform: translateX(-50%);
-        border: 1px solid #e5e7eb;
-        border-radius: 16px 16px 0 0;
-      }
-    }
-  </style>
+/* HEADER */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(8,13,22,.96) !important;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(15px);
+}
+
+.header-inner {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.logo {
+  color: white !important;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--gold); }
+
+.logo small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+#mainNav, .header-actions { display: none; }
+
+.menu-toggle {
+  background: var(--surface2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 20px;
+}
+
+/* HERO */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+  padding: 35px 0 25px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(220,166,66,.25), transparent 35%),
+    linear-gradient(130deg,#17263c,#101827 55%,#342718);
+}
+
+.hero::before {
+  content: "✦";
+  position: absolute;
+  right: 5%;
+  top: 20px;
+  color: rgba(255,255,255,.07);
+  font-size: 190px;
+  pointer-events: none;
+}
+
+.hero-overlay { display: none; }
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-badge, .eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.hero h1 {
+  color: white !important;
+  font-size: clamp(31px,7vw,52px);
+  line-height: 1.1;
+  margin: 17px 0 12px;
+  max-width: 650px;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero p {
+  color: #c2ccda !important;
+  max-width: 520px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.search-box {
+  margin-top: 23px;
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 5px;
+  border-radius: 12px;
+  max-width: 620px;
+  gap: 7px;
+}
+
+.search-icon {
+  color: #687386;
+  font-size: 24px;
+  padding-left: 9px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 12px 5px;
+  color: #172033;
+  background: white;
+  font-size: 13px;
+}
+
+.search-box button {
+  border: 0;
+  border-radius: 9px;
+  background: #b98732;
+  color: white;
+  font-weight: 800;
+  padding: 12px 17px;
+}
+
+.popular-searches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+  font-size: 11px;
+  color: #c3cbd7;
+}
+
+.popular-searches a { color: var(--gold); }
+
+.hero-bottom {
+  display: none;
+}
+
+/* CATEGORY STRIP */
+
+.section { padding: 27px 0; }
+
+.section-heading {
+  margin-bottom: 17px;
+}
+
+.section-heading h2,
+.professional-layout h2,
+.sell-content h2 {
+  color: white !important;
+  font-size: 22px;
+  margin: 7px 0;
+}
+
+.section-heading p {
+  color: var(--muted) !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.category-grid {
+  display: flex !important;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 5px 1px 13px;
+  scrollbar-width: none;
+}
+
+.category-grid::-webkit-scrollbar { display: none; }
+
+.category-card {
+  flex: 0 0 105px;
+  min-height: 94px;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  color: white !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 5px;
+  cursor: pointer;
+}
+
+.category-card.active {
+  border-color: var(--gold) !important;
+  background: #302719 !important;
+}
+
+.category-icon {
+  color: var(--gold);
+  font-size: 23px;
+}
+
+.category-card strong {
+  font-size: 10px;
+  text-align: center;
+}
+
+.category-card small {
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+/* MARKETPLACE LISTINGS */
+
+.featured {
+  padding-top: 15px;
+}
+
+.featured-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.featured-label {
+  color: #83e3a7;
+  font-size: 9px;
+  font-weight: 800;
+  border: 1px solid rgba(131,227,167,.3);
+  padding: 7px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.listing-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 11px;
+}
+
+.listing-grid > * {
+  min-width: 0;
+  background: var(--surface) !important;
+  color: white !important;
+  border: 1px solid var(--border);
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.listing-grid img {
+  width: 100%;
+  height: 135px;
+  object-fit: cover;
+  display: block;
+}
+
+.listing-grid h3,
+.listing-grid h4 {
+  color: white !important;
+  font-size: 12px;
+}
+
+.listing-grid p {
+  color: var(--muted) !important;
+  font-size: 11px;
+}
+
+.listing-grid a {
+  color: var(--gold);
+}
+
+#noResults {
+  color: var(--muted);
+  padding: 25px 0;
+  text-align: center;
+}
+
+/* PROFESSIONALS */
+
+.professional-section {
+  background: #0e1623;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.professional-layout h2 { line-height: 1.3; }
+
+.professional-layout p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.primary-button, .sell-button {
+  display: inline-block;
+  background: var(--gold);
+  color: #17130b !important;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 13px 17px;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+
+.professional-list {
+  margin-top: 22px;
+  display: grid;
+  gap: 9px;
+}
+
+.professional-list > div {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 2px 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.professional-list span {
+  grid-row: span 2;
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.professional-list strong { font-size: 12px; }
+
+.professional-list small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* SELL BANNER */
+
+.sell-section {
+  background: linear-gradient(120deg,#332817,#171b25);
+  text-align: center;
+  padding: 38px 0;
+}
+
+.sell-content h2 { font-size: 26px; }
+
+.sell-content p {
+  color: #d0d5dd;
+  line-height: 1.6;
+  font-size: 13px;
+  max-width: 540px;
+  margin: auto;
+}
+
+.sell-button { margin-top: 18px; }
+
+/* HOW IT WORKS */
+
+.steps-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+}
+
+.step-number {
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.step-card h3 {
+  color: white;
+  font-size: 15px;
+}
+
+.step-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* SAFETY */
+
+.safety-section {
+  background: #172719;
+  border-top: 1px solid rgba(130,210,140,.2);
+  padding: 20px 0;
+}
+
+.safety-inner {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+
+.safety-icon {
+  background: #a8d69b;
+  color: #142215;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.safety-inner h3 {
+  margin: 2px 0 6px;
+  color: white;
+  font-size: 14px;
+}
+
+.safety-inner p {
+  color: #c1d0c0;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* FOOTER */
+
+.footer {
+  background: #060a11;
+  border-top: 1px solid var(--border);
+  padding: 28px 0 15px;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.footer-logo { font-size: 18px; }
+
+.footer-main p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.footer-column h4 {
+  color: white;
+  font-size: 12px;
+  margin: 0 0 4px;
+}
+
+.footer-column a {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  margin-top: 25px;
+  padding-top: 13px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 68px;
+  background: rgba(12,19,30,.98);
+  border-top: 1px solid rgba(255,255,255,.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 9999;
+  padding: 7px 5px;
+  padding-bottom: max(7px,env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 20px rgba(0,0,0,.35);
+  backdrop-filter: blur(15px);
+}
+
+.bottom-navigation a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #8995a8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.bottom-navigation a.active { color: var(--gold); }
+
+.nav-icon {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.bottom-navigation a.sell-nav .nav-icon {
+  background: var(--gold);
+  color: #17130b;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  margin-top: -17px;
+  box-shadow: 0 3px 12px rgba(231,185,87,.3);
+}
+
+/* DESKTOP */
+
+@media(min-width: 800px) {
+  #mainNav {
+    display: flex;
+    gap: 20px;
+  }
+
+  #mainNav a {
+    color: #c2ccda;
+    font-size: 12px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .login-link {
+    color: white;
+    font-size: 12px;
+  }
+
+  .header-button {
+    background: var(--gold);
+    color: #17130b;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .menu-toggle { display: none; }
+
+  .hero { min-height: 410px; padding-top: 65px; }
+
+  .hero-bottom {
+    display: block;
+    position: relative;
+    margin-top: 35px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 55px;
+  }
+
+  .hero-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hero-stats strong {
+    color: white;
+    font-size: 17px;
+  }
+
+  .hero-stats span {
+    color: #aeb9c8;
+    font-size: 10px;
+  }
+
+  .category-grid { flex-wrap: wrap; }
+
+  .category-card { flex: 1 0 130px; }
+
+  .listing-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+
+  .listing-grid img { height: 175px; }
+
+  .professional-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: center;
+  }
+
+  .professional-list { margin-top: 0; }
+
+  .steps-grid { grid-template-columns: repeat(3,1fr); }
+
+  .footer-main { grid-template-columns: 2fr 1fr 1fr 1fr; }
+
+  .bottom-navigation {
+    max-width: 520px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -85,6 +674,7 @@
 <header class="header">
   <div class="container header-inner">
     <a href="#home" class="logo">JICK<span>MARKET</span><small>GHANA'S MARKETPLACE</small></a>
+
     <button class="menu-toggle" id="menuBtn" aria-label="Toggle menu">☰</button>
 
     <nav id="mainNav">
@@ -107,15 +697,15 @@
   <div class="hero-overlay"></div>
 
   <div class="container hero-content">
-    <div class="hero-badge">GHANA'S ALL-IN-ONE MARKETPLACE</div>
+    <div class="hero-badge">✦ GHANA'S ALL-IN-ONE MARKETPLACE</div>
 
-    <h1>Everything you need.<br><span>One marketplace.</span></h1>
+    <h1>Discover amazing deals.<br><span>Buy. Sell. Connect.</span></h1>
 
-    <p>Discover exceptional products, properties, businesses and trusted professionals across Ghana.</p>
+    <p>Explore products, properties, vehicles, businesses and trusted professionals from across Ghana.</p>
 
     <form class="search-box" id="searchForm">
       <span class="search-icon">⌕</span>
-      <input type="search" id="searchInput" placeholder="What are you looking for today?" aria-label="Search listings">
+      <input type="search" id="searchInput" placeholder="Search cars, houses, gold, phones..." aria-label="Search listings">
       <button type="submit">Search</button>
     </form>
 
@@ -141,9 +731,9 @@
   <div class="container">
     <div class="section-heading">
       <div>
-        <span class="eyebrow">EXPLORE THE MARKETPLACE</span>
-        <h2>What are you looking for?</h2>
-        <p>Explore different categories and discover great opportunities.</p>
+        <span class="eyebrow">EXPLORE</span>
+        <h2>Browse Categories</h2>
+        <p>Find exactly what you are looking for.</p>
       </div>
     </div>
 
@@ -152,10 +742,10 @@
       <button class="category-card" data-category="Gold & Jewellery"><span class="category-icon">◇</span><strong>Gold & Jewellery</strong><small>Precious finds</small></button>
       <button class="category-card" data-category="Real Estate"><span class="category-icon">⌂</span><strong>Real Estate</strong><small>Homes and land</small></button>
       <button class="category-card" data-category="Vehicles"><span class="category-icon">▰</span><strong>Vehicles</strong><small>Cars and more</small></button>
-      <button class="category-card" data-category="Electronics"><span class="category-icon">▣</span><strong>Electronics</strong><small>Tech and gadgets</small></button>
+      <button class="category-card" data-category="Electronics"><span class="category-icon">▣</span><strong>Electronics</strong><small>Phones and tech</small></button>
       <button class="category-card" data-category="Fashion"><span class="category-icon">◇</span><strong>Fashion</strong><small>Style and clothing</small></button>
       <button class="category-card" data-category="Agriculture"><span class="category-icon">♧</span><strong>Agriculture</strong><small>Farm products</small></button>
-      <button class="category-card" data-category="Business"><span class="category-icon">▤</span><strong>Businesses</strong><small>Business opportunities</small></button>
+      <button class="category-card" data-category="Business"><span class="category-icon">▤</span><strong>Businesses</strong><small>Opportunities</small></button>
       <button class="category-card" data-category="Professionals"><span class="category-icon">⚒</span><strong>Professionals</strong><small>Skilled experts</small></button>
       <button class="category-card" data-category="Events"><span class="category-icon">✧</span><strong>Events</strong><small>Events and services</small></button>
       <button class="category-card" data-category="Other Services"><span class="category-icon">＋</span><strong>Other Services</strong><small>More opportunities</small></button>
@@ -167,15 +757,15 @@
   <div class="container">
     <div class="section-heading featured-heading">
       <div>
-        <span class="eyebrow">REAL SELLER ADVERTISEMENTS</span>
-        <h2>Explore the marketplace</h2>
-        <p>Discover approved products, properties and services from JickMarket sellers.</p>
+        <span class="eyebrow">DISCOVER SOMETHING GREAT</span>
+        <h2>Latest Listings</h2>
+        <p>Explore approved products, properties and services.</p>
       </div>
-      <span class="featured-label">LIVE LISTINGS</span>
+      <span class="featured-label">● LIVE</span>
     </div>
 
     <div class="listing-grid" id="listingGrid">
-      <!-- Live approved seller listings are loaded by script.js -->
+      <!-- Live approved listings are loaded by script.js -->
     </div>
 
     <p id="noResults" hidden>No matching listings found. Try another search.</p>
@@ -185,7 +775,7 @@
 <section class="professional-section section" id="professionals">
   <div class="container professional-layout">
     <div>
-      <span class="eyebrow">SERVICES YOU CAN DISCOVER</span>
+      <span class="eyebrow">FIND EXPERTS</span>
       <h2>Find the right professional for the job.</h2>
       <p>Connect with skilled plumbers, electricians, mechanics, carpenters, painters, cleaners, photographers, tutors and other service providers.</p>
       <a href="account.html" class="primary-button">List your services →</a>
@@ -205,7 +795,7 @@
   <div class="container sell-content">
     <span class="eyebrow">GROW WITH JICKMARKET</span>
     <h2>Have something to sell?</h2>
-    <p>Bring your products, properties, business or professional services to a marketplace built to connect Ghana.</p>
+    <p>Bring your products, properties, businesses or professional services to a marketplace built to connect Ghana.</p>
     <a href="account.html" class="sell-button">Start selling with JickMarket →</a>
   </div>
 </section>
@@ -273,7 +863,6 @@
   </div>
 </footer>
 
-<!-- CUSTOMER BOTTOM NAVIGATION -->
 <nav class="bottom-navigation" aria-label="Customer navigation">
   <a href="index.html" class="active">
     <span class="nav-icon">⌂</span>
