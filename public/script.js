@@ -1,83 +1,193 @@
+"use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+
   const searchForm = document.getElementById("searchForm");
   const searchInput = document.getElementById("searchInput");
   const listingGrid = document.getElementById("listingGrid");
-  const listings = Array.from(
-    document.querySelectorAll(".listing-card")
-  );
-
   const categoryButtons = document.querySelectorAll(".category-card");
   const noResults = document.getElementById("noResults");
   const menuBtn = document.getElementById("menuBtn");
   const nav = document.getElementById("mainNav");
   const year = document.getElementById("year");
 
+  let allListings = [];
   let selectedCategory = "all";
 
-  // Automatically update copyright year.
   if (year) {
     year.textContent = new Date().getFullYear();
   }
 
-  // Filter marketplace listings.
-  function filterListings() {
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function formatPrice(price, priceType) {
+    if (price === null || price === undefined || price === "") {
+      return "Contact seller for price";
+    }
+
+    const amount = Number(price);
+
+    if (!Number.isFinite(amount)) {
+      return "Contact seller for price";
+    }
+
+    const formatted = "GH₵ " + amount.toLocaleString("en-GH");
+
+    return priceType === "negotiable"
+      ? formatted + " · Negotiable"
+      : formatted;
+  }
+
+  function categoryClass(category) {
+    const value = String(category || "").toLowerCase();
+
+    if (value.includes("gold")) return "gold-visual";
+    if (value.includes("estate")) return "property-visual";
+    if (value.includes("vehicle")) return "vehicle-visual";
+    if (value.includes("professional")) return "service-visual";
+
+    return "property-visual";
+  }
+
+  function renderListings() {
+    if (!listingGrid) return;
+
     const searchTerm = searchInput
       ? searchInput.value.trim().toLowerCase()
       : "";
 
-    let visibleCount = 0;
+    const filtered = allListings.filter(listing => {
+      const category = String(listing.category || "").toLowerCase();
 
-    listings.forEach((listing) => {
-      const category = (
-        listing.dataset.category || ""
-      ).toLowerCase();
-
-      const listingText = listing.textContent.toLowerCase();
+      const searchableText = [
+        listing.title,
+        listing.category,
+        listing.description,
+        listing.location
+      ].join(" ").toLowerCase();
 
       const matchesCategory =
         selectedCategory === "all" ||
         category === selectedCategory.toLowerCase();
 
       const matchesSearch =
-        searchTerm === "" ||
-        listingText.includes(searchTerm);
+        !searchTerm || searchableText.includes(searchTerm);
 
-      const shouldShow = matchesCategory && matchesSearch;
-
-      listing.hidden = !shouldShow;
-
-      if (shouldShow) {
-        visibleCount++;
-      }
+      return matchesCategory && matchesSearch;
     });
 
-    if (noResults) {
-      noResults.hidden = visibleCount > 0;
-    }
-
-    if (listingGrid) {
-      listingGrid.setAttribute(
-        "aria-live",
-        "polite"
+    listingGrid.innerHTML = filtered.map(listing => {
+      const title = escapeHTML(listing.title);
+      const category = escapeHTML(listing.category);
+      const description = escapeHTML(listing.description);
+      const location = escapeHTML(listing.location);
+      const price = escapeHTML(
+        formatPrice(listing.price, listing.price_type)
       );
+
+      const images = Array.isArray(listing.image_urls)
+        ? listing.image_urls
+        : [];
+
+      const image = images.find(url =>
+        typeof url === "string" &&
+        /^https:\/\//i.test(url)
+      );
+
+      const visual = image
+        ? `<img src="${escapeHTML(image)}"
+             alt="${title}"
+             loading="lazy"
+             style="width:100%;height:100%;min-height:175px;object-fit:cover;">`
+        : `<span class="visual-symbol">✦</span>`;
+
+      return `
+        <article class="listing-card"
+                 data-category="${category}">
+          <div class="listing-visual ${categoryClass(listing.category)}">
+            <span class="visual-label">${category}</span>
+            ${visual}
+          </div>
+
+          <div class="listing-info">
+            <span class="listing-type">${category}</span>
+            <h3>${title}</h3>
+            <p>${description}</p>
+            <p><strong>${price}</strong></p>
+            <p>📍 ${location}</p>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    if (noResults) {
+      noResults.hidden = filtered.length > 0;
+      noResults.textContent = allListings.length === 0
+        ? "No approved listings are available yet. Please check again later."
+        : "No matching listings found. Try another search.";
     }
   }
 
-  // Category selection.
-  categoryButtons.forEach((button) => {
+  async function loadListings() {
+    if (!listingGrid) return;
+
+    listingGrid.innerHTML =
+      "<p>Loading marketplace listings...</p>";
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/listings` +
+        "?select=id,title,category,description,price,price_type,location,image_urls,created_at" +
+        "&status=eq.active" +
+        "&order=created_at.desc" +
+        "&limit=60",
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          cache: "no-store"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not retrieve marketplace listings.");
+      }
+
+      allListings = await response.json();
+
+      renderListings();
+
+    } catch (error) {
+      console.error("JickMarket listing error:", error);
+
+      listingGrid.innerHTML =
+        "<p>Marketplace listings could not load. Please refresh the page.</p>";
+    }
+  }
+
+  categoryButtons.forEach(button => {
     button.addEventListener("click", () => {
       selectedCategory = button.dataset.category || "all";
 
-      categoryButtons.forEach((categoryButton) => {
-        categoryButton.classList.remove("active");
-        categoryButton.setAttribute("aria-pressed", "false");
+      categoryButtons.forEach(item => {
+        const active = item === button;
+
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
       });
 
-      button.classList.add("active");
-      button.setAttribute("aria-pressed", "true");
-
-      filterListings();
+      renderListings();
 
       document.getElementById("featured")?.scrollIntoView({
         behavior: "smooth",
@@ -86,12 +196,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Search form.
   if (searchForm) {
-    searchForm.addEventListener("submit", (event) => {
+    searchForm.addEventListener("submit", event => {
       event.preventDefault();
-
-      filterListings();
+      renderListings();
 
       document.getElementById("featured")?.scrollIntoView({
         behavior: "smooth",
@@ -100,39 +208,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Live search.
   if (searchInput) {
-    searchInput.addEventListener("input", filterListings);
+    searchInput.addEventListener("input", renderListings);
   }
 
-  // Popular search shortcuts.
-  document.querySelectorAll("[data-search]").forEach((link) => {
+  document.querySelectorAll("[data-search]").forEach(link => {
     link.addEventListener("click", () => {
       if (searchInput) {
         searchInput.value = link.dataset.search || "";
         selectedCategory = "all";
 
-        categoryButtons.forEach((button) => {
+        categoryButtons.forEach(button => {
           const active = button.dataset.category === "all";
           button.classList.toggle("active", active);
           button.setAttribute("aria-pressed", String(active));
         });
 
-        filterListings();
+        renderListings();
       }
     });
   });
 
-  // Mobile navigation.
   if (menuBtn && nav) {
     menuBtn.addEventListener("click", () => {
       const isOpen = nav.classList.toggle("open");
 
-      menuBtn.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-      );
-
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
       menuBtn.setAttribute(
         "aria-label",
         isOpen ? "Close navigation" : "Open navigation"
@@ -141,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       menuBtn.textContent = isOpen ? "✕" : "☰";
     });
 
-    nav.querySelectorAll("a").forEach((link) => {
+    nav.querySelectorAll("a").forEach(link => {
       link.addEventListener("click", () => {
         nav.classList.remove("open");
         menuBtn.setAttribute("aria-expanded", "false");
@@ -151,13 +252,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initial page setup.
-  categoryButtons.forEach((button) => {
+  categoryButtons.forEach(button => {
     button.setAttribute(
       "aria-pressed",
       button.dataset.category === "all" ? "true" : "false"
     );
   });
 
-  filterListings();
+  // Load approved seller listings.
+  loadListings();
 });
