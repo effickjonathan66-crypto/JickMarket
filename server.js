@@ -5,6 +5,7 @@ const express = require("express");
 const path = require("path");
 const helmet = require("helmet");
 const cors = require("cors");
+const webpush = require("web-push");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,12 +14,30 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
-// Private server environment variables
+// Supabase configuration
 const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
 const SUPABASE_SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+
+// Web Push configuration
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || "";
+const PUSH_WEBHOOK_SECRET = process.env.PUSH_WEBHOOK_SECRET || "";
+
+const pushConfigReady = Boolean(
+  VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT
+);
+
+if (pushConfigReady) {
+  webpush.setVapidDetails(
+    VAPID_SUBJECT,
+    VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY
+  );
+}
 
 function adminConfigReady() {
   return Boolean(
@@ -29,13 +48,12 @@ function adminConfigReady() {
   );
 }
 
-// Verify the signed-in user with Supabase Auth.
-// Only the configured administrator email is allowed.
+// Verify administrator identity with Supabase Auth.
 async function authenticateAdmin(req, res, next) {
   if (!adminConfigReady()) {
     return res.status(503).json({
       success: false,
-      message: "Admin service is not configured. Check Render environment variables."
+      message: "Admin service is not configured."
     });
   }
 
@@ -78,7 +96,7 @@ async function authenticateAdmin(req, res, next) {
     ) {
       return res.status(403).json({
         success: false,
-        message: "This account is not authorized to access the administrator dashboard."
+        message: "This account is not authorized."
       });
     }
 
@@ -89,12 +107,12 @@ async function authenticateAdmin(req, res, next) {
 
     return res.status(502).json({
       success: false,
-      message: "Could not verify your administrator session."
+      message: "Could not verify administrator session."
     });
   }
 }
 
-// Make secure requests to Supabase using the server-only service key.
+// Server-side Supabase database requests.
 async function supabaseAdminRequest(resource, options = {}) {
   const response = await fetch(
     `${SUPABASE_URL}/rest/v1/${resource}`,
@@ -124,12 +142,12 @@ async function supabaseAdminRequest(resource, options = {}) {
   }
 
   if (!response.ok) {
-    const message =
-      data && typeof data === "object" && data.message
+    const error = new Error(
+      data && data.message
         ? data.message
-        : "Supabase database request failed.";
+        : "Supabase database request failed."
+    );
 
-    const error = new Error(message);
     error.status = response.status;
     throw error;
   }
@@ -149,7 +167,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Load pending listings and administrator notifications.
+// Administrator dashboard data
 app.get("/api/admin/dashboard", authenticateAdmin, async (req, res) => {
   try {
     const email = encodeURIComponent(req.adminEmail);
@@ -173,12 +191,12 @@ app.get("/api/admin/dashboard", authenticateAdmin, async (req, res) => {
 
     res.status(502).json({
       success: false,
-      message: "Could not load dashboard data. Check your Supabase setup."
+      message: "Could not load dashboard data."
     });
   }
 });
 
-// Mark a notification as read.
+// Mark notification as read
 app.patch(
   "/api/admin/notifications/:id/read",
   authenticateAdmin,
@@ -209,22 +227,19 @@ app.patch(
         });
       }
 
-      res.json({
-        success: true,
-        notification: rows[0]
-      });
+      res.json({ success: true, notification: rows[0] });
     } catch (error) {
       console.error("Notification update error:", error.message);
 
       res.status(502).json({
         success: false,
-        message: "Could not update this notification."
+        message: "Could not update notification."
       });
     }
   }
 );
 
-// Approve or reject a pending listing.
+// Approve or reject a listing
 app.patch(
   "/api/admin/listings/:id",
   authenticateAdmin,
@@ -241,7 +256,7 @@ app.patch(
     if (!["active", "rejected"].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: "Status must be active or rejected."
+        message: "Invalid listing status."
       });
     }
 
@@ -261,26 +276,253 @@ app.patch(
       if (!Array.isArray(rows) || rows.length === 0) {
         return res.status(404).json({
           success: false,
-          message: "Pending listing not found. It may already have been reviewed."
+          message: "Pending listing not found."
         });
       }
 
-      res.json({
-        success: true,
-        listing: rows[0]
-      });
+      res.json({ success: true, listing: rows[0] });
     } catch (error) {
       console.error("Listing review error:", error.message);
 
       res.status(502).json({
         success: false,
-        message: "Could not update this listing."
+        message: "Could not update listing."
       });
     }
   }
 );
 
-// Serve website files after API routes.
+// Return public VAPID key to the browser.
+app.get("/api/push/public-key", (req, res) => {
+  if (!pushConfigReady) {
+    return res.status(503).json({
+      success: false,
+      message: "Push notifications are not configured."
+    });
+  }
+
+  res.json({
+    success: true,
+    publicKey: VAPID_PUBLIC_KEY
+  });
+});
+
+// Register an administrator's browser or phone.
+app.post("/api/push/subscribe", authenticateAdmin, async (req, res) => {
+  if (!pushConfigReady) {
+    return res.status(503).json({
+      success: false,
+      message: "Push notifications are not configured."
+    });
+  }
+
+  const subscription = req.body && req.body.subscription;
+
+  if (
+    !subscription ||
+    typeof subscription.endpoint !== "string" ||
+    !subscription.endpoint.startsWith("https://") ||
+    !subscription.keys ||
+    !subscription.keys.p256dh ||
+    !subscription.keys.auth
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid browser push subscription."
+    });
+  }
+
+  try {
+    await supabaseAdminRequest(
+      "push_subscriptions?on_conflict=endpoint",
+      {
+        method: "POST",
+        body: {
+          admin_email: req.adminEmail,
+          endpoint: subscription.endpoint,
+          subscription
+        },
+        prefer: "resolution=merge-duplicates,return=minimal"
+      }
+    );
+
+    res.json({
+      success: true,
+      message: "Phone registered successfully."
+    });
+  } catch (error) {
+    console.error("Push subscription error:", error.message);
+
+    res.status(502).json({
+      success: false,
+      message: "Could not register this phone."
+    });
+  }
+});
+
+// Send a test notification to registered devices.
+app.post("/api/push/test", authenticateAdmin, async (req, res) => {
+  if (!pushConfigReady) {
+    return res.status(503).json({
+      success: false,
+      message: "Push notifications are not configured."
+    });
+  }
+
+  try {
+    const rows = await supabaseAdminRequest(
+      "push_subscriptions?select=id,subscription&admin_email=eq." +
+      encodeURIComponent(req.adminEmail)
+    );
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No registered phone found."
+      });
+    }
+
+    const payload = JSON.stringify({
+      title: "JickMarket test notification",
+      body: "Great! Your phone can receive JickMarket alerts.",
+      url: "/admin.html"
+    });
+
+    let delivered = 0;
+
+    for (const row of rows) {
+      try {
+        await webpush.sendNotification(row.subscription, payload);
+        delivered++;
+      } catch (error) {
+        if (error.statusCode === 404 || error.statusCode === 410) {
+          await supabaseAdminRequest(
+            "push_subscriptions?id=eq." + encodeURIComponent(row.id),
+            { method: "DELETE" }
+          );
+        } else {
+          console.error("Test push error:", error.message);
+        }
+      }
+    }
+
+    if (delivered === 0) {
+      return res.status(502).json({
+        success: false,
+        message: "Test alert could not be delivered."
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Test notification sent."
+    });
+  } catch (error) {
+    console.error("Push test error:", error.message);
+
+    res.status(502).json({
+      success: false,
+      message: "Could not send test notification."
+    });
+  }
+});
+
+// Receive new notification events from Supabase.
+app.post("/api/push/webhook", async (req, res) => {
+  if (
+    !PUSH_WEBHOOK_SECRET ||
+    req.get("x-push-secret") !== PUSH_WEBHOOK_SECRET
+  ) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized webhook."
+    });
+  }
+
+  if (!pushConfigReady) {
+    return res.status(503).json({
+      success: false,
+      message: "Push notifications are not configured."
+    });
+  }
+
+  const event = req.body || {};
+  const record = event.record || event.new || {};
+
+  if (
+    event.type !== "INSERT" ||
+    event.table !== "notifications" ||
+    event.schema !== "public" ||
+    !record.id ||
+    String(record.recipient_email || "").toLowerCase() !== ADMIN_EMAIL
+  ) {
+    return res.json({ success: true, skipped: true });
+  }
+
+  if (record.push_sent_at) {
+    return res.json({ success: true, skipped: true });
+  }
+
+  try {
+    const rows = await supabaseAdminRequest(
+      "push_subscriptions?select=id,subscription&admin_email=eq." +
+      encodeURIComponent(ADMIN_EMAIL)
+    );
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.json({
+        success: true,
+        message: "No registered devices."
+      });
+    }
+
+    const payload = JSON.stringify({
+      title: record.title || "JickMarket notification",
+      body: record.message || "You have a new JickMarket notification.",
+      url: "/admin.html"
+    });
+
+    let delivered = 0;
+
+    for (const row of rows) {
+      try {
+        await webpush.sendNotification(row.subscription, payload);
+        delivered++;
+      } catch (error) {
+        if (error.statusCode === 404 || error.statusCode === 410) {
+          await supabaseAdminRequest(
+            "push_subscriptions?id=eq." + encodeURIComponent(row.id),
+            { method: "DELETE" }
+          );
+        } else {
+          console.error("Push delivery error:", error.message);
+        }
+      }
+    }
+
+    if (delivered > 0) {
+      await supabaseAdminRequest(
+        "notifications?id=eq." + encodeURIComponent(record.id),
+        {
+          method: "PATCH",
+          body: { push_sent_at: new Date().toISOString() },
+          prefer: "return=minimal"
+        }
+      );
+    }
+
+    res.json({ success: true, delivered });
+  } catch (error) {
+    console.error("Push webhook error:", error.message);
+
+    res.status(502).json({
+      success: false,
+      message: "Push delivery failed."
+    });
+  }
+});
+
+// Serve website files.
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("*", (req, res) => {
