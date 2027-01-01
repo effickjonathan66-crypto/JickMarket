@@ -15,7 +15,7 @@
       padding: 20px;
     }
 
-    .back-link {
+    .back-link, .favourites-link {
       display: inline-block;
       margin-bottom: 20px;
       color: #b58b36;
@@ -23,14 +23,19 @@
       font-weight: bold;
     }
 
+    .favourites-link {
+      margin-left: 15px;
+      color: #14243a;
+    }
+
     .details-layout {
       display: grid;
       grid-template-columns: 1.1fr 1fr;
       gap: 35px;
-      background: #fff;
+      background: white;
       padding: 25px;
       border-radius: 14px;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
     }
 
     .main-image {
@@ -78,6 +83,17 @@
       font-weight: bold;
       color: #b58b36;
       margin: 15px 0;
+    }
+
+    .seller-rating-summary {
+      display: inline-block;
+      margin: 0 0 18px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: #fff8e8;
+      color: #684b0b;
+      font-weight: bold;
+      font-size: 14px;
     }
 
     .details-location {
@@ -133,14 +149,6 @@
       color: #694600;
     }
 
-    .favourites-link {
-      display: inline-block;
-      margin: 0 0 20px 15px;
-      color: #14243a;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
     .loading-message {
       text-align: center;
       padding: 40px 15px;
@@ -150,9 +158,9 @@
     .reviews-section {
       margin-top: 35px;
       padding: 25px;
-      background: #fff;
+      background: white;
       border-radius: 14px;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
     }
 
     .reviews-section h2 {
@@ -354,15 +362,10 @@
 
 </main>
 
-<!-- Supabase library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 "use strict";
-
-/* =====================================
-   CONFIGURATION
-===================================== */
 
 const SUPABASE_URL =
   "https://svxghfkgmeynlhdltaxo.supabase.co";
@@ -393,18 +396,10 @@ const reviewMessage =
 const submitReview =
   document.getElementById("submitReview");
 
-const params = new URLSearchParams(
-  window.location.search
-);
-
-const listingId = params.get("id");
+const listingId =
+  new URLSearchParams(window.location.search).get("id");
 
 let currentListing = null;
-
-/* =====================================
-   SUPABASE INITIALIZATION
-===================================== */
-
 let supabaseClient = null;
 
 try {
@@ -421,10 +416,6 @@ try {
   console.error("Supabase initialization error:", error);
 }
 
-/* =====================================
-   SECURITY HELPER
-===================================== */
-
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -435,9 +426,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-/* =====================================
-   FAVOURITES
-===================================== */
+/* FAVOURITES */
 
 function getFavourites() {
   try {
@@ -446,7 +435,6 @@ function getFavourites() {
     );
 
     return Array.isArray(saved) ? saved : [];
-
   } catch {
     return [];
   }
@@ -471,7 +459,6 @@ function toggleFavourite() {
   let favourites = getFavourites();
 
   if (isFavourite(currentListing.id)) {
-
     favourites = favourites.filter(
       item => String(item.id) !== String(currentListing.id)
     );
@@ -480,16 +467,13 @@ function toggleFavourite() {
     updateFavouriteButton();
 
     alert("Listing removed from your favourites.");
-
   } else {
-
     const images = Array.isArray(currentListing.image_urls)
       ? currentListing.image_urls
       : [];
 
     const image = images.find(url =>
-      typeof url === "string" &&
-      url.startsWith("https://")
+      typeof url === "string" && url.startsWith("https://")
     ) || "";
 
     favourites.push({
@@ -509,8 +493,7 @@ function toggleFavourite() {
 }
 
 function updateFavouriteButton() {
-  const button =
-    document.getElementById("favouriteButton");
+  const button = document.getElementById("favouriteButton");
 
   if (!button || !currentListing) return;
 
@@ -521,16 +504,10 @@ function updateFavouriteButton() {
     : "♡ Save to Favourites";
 
   button.classList.toggle("saved", saved);
-
-  button.setAttribute(
-    "aria-pressed",
-    String(saved)
-  );
+  button.setAttribute("aria-pressed", String(saved));
 }
 
-/* =====================================
-   PRICE FORMATTING
-===================================== */
+/* PRICE */
 
 function formatPrice(price, priceType) {
   if (
@@ -555,9 +532,7 @@ function formatPrice(price, priceType) {
     : formatted;
 }
 
-/* =====================================
-   ERROR DISPLAY
-===================================== */
+/* ERROR */
 
 function showError(message) {
   listingContent.className = "loading-message";
@@ -568,24 +543,19 @@ function showError(message) {
     </div>
 
     <p>
-      <a href="index.html">
-        Return to marketplace
-      </a>
+      <a href="index.html">Return to marketplace</a>
     </p>
   `;
 }
 
-/* =====================================
-   DISPLAY LISTING
-===================================== */
+/* DISPLAY LISTING */
 
 function displayListing(listing) {
   currentListing = listing;
 
   const images = Array.isArray(listing.image_urls)
     ? listing.image_urls.filter(url =>
-        typeof url === "string" &&
-        url.startsWith("https://")
+        typeof url === "string" && url.startsWith("https://")
       )
     : [];
 
@@ -628,11 +598,7 @@ function displayListing(listing) {
 
   const contactHTML = phone ? `
     <div class="contact-buttons">
-
-      <a
-        class="call-button"
-        href="tel:${escapeHTML(phone)}"
-      >
+      <a class="call-button" href="tel:${escapeHTML(phone)}">
         Call Seller
       </a>
 
@@ -644,7 +610,6 @@ function displayListing(listing) {
       >
         WhatsApp Seller
       </a>
-
     </div>
   ` : `
     <p>Seller contact details are unavailable.</p>
@@ -656,17 +621,14 @@ function displayListing(listing) {
     <div class="details-layout">
 
       <div>
-
         ${mainImage}
 
         <div class="thumbnail-gallery">
           ${thumbnails}
         </div>
-
       </div>
 
       <div>
-
         <span class="details-category">
           ${escapeHTML(listing.category)}
         </span>
@@ -674,6 +636,13 @@ function displayListing(listing) {
         <h1 class="details-title">
           ${escapeHTML(listing.title)}
         </h1>
+
+        <p
+          id="sellerRatingSummary"
+          class="seller-rating-summary"
+        >
+          Loading seller rating...
+        </p>
 
         <div class="details-price">
           ${escapeHTML(
@@ -705,14 +674,12 @@ function displayListing(listing) {
         </button>
 
         ${contactHTML}
-
       </div>
 
     </div>
   `;
 
-  document.title =
-    listing.title + " | JickMarket";
+  document.title = listing.title + " | JickMarket";
 
   document
     .getElementById("favouriteButton")
@@ -723,12 +690,8 @@ function displayListing(listing) {
   document.querySelectorAll(
     ".thumbnail-gallery img"
   ).forEach(img => {
-
     img.addEventListener("click", () => {
-
-      const index = Number(
-        img.dataset.imageIndex
-      );
+      const index = Number(img.dataset.imageIndex);
 
       const main =
         document.getElementById("mainListingImage");
@@ -745,17 +708,67 @@ function displayListing(listing) {
 
       img.classList.add("active");
     });
-
   });
 }
 
-/* =====================================
-   REVIEWS
-===================================== */
+/* SELLER-WIDE RATING */
+
+async function loadSellerRating() {
+  if (!currentListing) return;
+
+  const summary =
+    document.getElementById("sellerRatingSummary");
+
+  if (!summary) return;
+
+  if (!supabaseClient) {
+    summary.textContent =
+      "Seller rating is temporarily unavailable.";
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("reviews")
+      .select("rating")
+      .eq("seller_id", currentListing.seller_id);
+
+    if (error) throw error;
+
+    const ratings = data || [];
+
+    if (!ratings.length) {
+      summary.textContent = "⭐ No seller ratings yet";
+      return;
+    }
+
+    const total = ratings.reduce(
+      (sum, review) => sum + Number(review.rating),
+      0
+    );
+
+    const average = total / ratings.length;
+    const roundedStars = Math.round(average);
+
+    summary.textContent =
+      "⭐ " + average.toFixed(1) + " / 5 (" +
+      "★".repeat(roundedStars) +
+      "☆".repeat(5 - roundedStars) +
+      ") · " + ratings.length +
+      (ratings.length === 1 ? " review" : " reviews");
+
+  } catch (error) {
+    console.error("Seller rating loading error:", error);
+
+    summary.textContent =
+      "Seller rating could not be loaded.";
+  }
+}
+
+/* LISTING REVIEWS */
 
 function renderReviews(reviews) {
   if (!reviews.length) {
-
     reviewSummary.textContent =
       "No reviews yet. Be the first to review this listing.";
 
@@ -766,8 +779,7 @@ function renderReviews(reviews) {
   }
 
   const total = reviews.reduce(
-    (sum, review) =>
-      sum + Number(review.rating),
+    (sum, review) => sum + Number(review.rating),
     0
   );
 
@@ -780,7 +792,6 @@ function renderReviews(reviews) {
     " review(s)";
 
   reviewsList.innerHTML = reviews.map(review => {
-
     const rating = Number(review.rating);
 
     const stars =
@@ -793,10 +804,7 @@ function renderReviews(reviews) {
 
     return `
       <article class="review-card">
-
-        <div class="review-stars">
-          ${stars}
-        </div>
+        <div class="review-stars">${stars}</div>
 
         <p class="review-text">
           ${escapeHTML(review.review_text)}
@@ -805,10 +813,8 @@ function renderReviews(reviews) {
         <p class="review-date">
           Posted ${escapeHTML(date)}
         </p>
-
       </article>
     `;
-
   }).join("");
 }
 
@@ -818,7 +824,6 @@ async function loadReviews() {
   reviewsSection.hidden = false;
 
   if (!supabaseClient) {
-
     reviewSummary.textContent =
       "The reviews service is currently unavailable.";
 
@@ -829,25 +834,18 @@ async function loadReviews() {
   }
 
   try {
-
     const { data, error } = await supabaseClient
       .from("reviews")
       .select("id,rating,review_text,created_at")
       .eq("listing_id", currentListing.id)
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
     renderReviews(data || []);
 
   } catch (error) {
-
-    console.error(
-      "Review loading error:",
-      error
-    );
+    console.error("Review loading error:", error);
 
     reviewSummary.textContent =
       "Reviews could not be loaded.";
@@ -857,154 +855,125 @@ async function loadReviews() {
   }
 }
 
-/* =====================================
-   SUBMIT REVIEW
-===================================== */
+/* SUBMIT REVIEW */
 
-reviewForm.addEventListener(
-  "submit",
-  async event => {
+reviewForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-    event.preventDefault();
+  if (!currentListing) return;
 
-    if (!currentListing) return;
+  if (!supabaseClient) {
+    reviewMessage.textContent =
+      "The review service is unavailable. Please refresh the page.";
+    return;
+  }
 
-    if (!supabaseClient) {
+  reviewMessage.textContent = "";
+  submitReview.disabled = true;
+  submitReview.textContent = "Submitting...";
+
+  try {
+    const {
+      data: { user },
+      error: userError
+    } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
       reviewMessage.textContent =
-        "The review service is unavailable. Please refresh the page.";
+        "Please log in before submitting a review.";
+
+      const loginLink = document.createElement("a");
+      loginLink.href = "account.html";
+      loginLink.textContent = " Log in here";
+
+      reviewMessage.appendChild(loginLink);
       return;
     }
 
-    reviewMessage.textContent = "";
-
-    submitReview.disabled = true;
-    submitReview.textContent = "Submitting...";
-
-    try {
-
-      const {
-        data: { user },
-        error: userError
-      } = await supabaseClient.auth.getUser();
-
-      if (userError || !user) {
-
-        reviewMessage.textContent =
-          "Please log in before submitting a review.";
-
-        const loginLink =
-          document.createElement("a");
-
-        loginLink.href = "account.html";
-        loginLink.textContent = " Log in here";
-
-        reviewMessage.appendChild(loginLink);
-
-        return;
-      }
-
-      if (user.id === currentListing.seller_id) {
-
-        reviewMessage.textContent =
-          "You cannot review your own listing.";
-
-        return;
-      }
-
-      const rating = Number(
-        document.getElementById("reviewRating").value
-      );
-
-      const reviewText =
-        document.getElementById("reviewText")
-          .value.trim();
-
-      if (
-        !Number.isInteger(rating) ||
-        rating < 1 ||
-        rating > 5
-      ) {
-        reviewMessage.textContent =
-          "Please select a valid star rating.";
-
-        return;
-      }
-
-      if (
-        reviewText.length < 5 ||
-        reviewText.length > 2000
-      ) {
-        reviewMessage.textContent =
-          "Your review must contain between 5 and 2000 characters.";
-
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from("reviews")
-        .insert({
-          listing_id: currentListing.id,
-          reviewer_id: user.id,
-          seller_id: currentListing.seller_id,
-          rating: rating,
-          review_text: reviewText
-        });
-
-      if (error) {
-
-        if (error.code === "23505") {
-          throw new Error(
-            "You have already reviewed this listing."
-          );
-        }
-
-        throw error;
-      }
-
-      reviewForm.reset();
-
+    if (user.id === currentListing.seller_id) {
       reviewMessage.textContent =
-        "Thank you! Your review has been submitted.";
-
-      await loadReviews();
-
-    } catch (error) {
-
-      console.error(
-        "Review submission error:",
-        error
-      );
-
-      reviewMessage.textContent =
-        error.message ||
-        "Your review could not be submitted. Please try again.";
-
-    } finally {
-
-      submitReview.disabled = false;
-      submitReview.textContent = "Submit Review";
+        "You cannot review your own listing.";
+      return;
     }
 
-  }
-);
+    const rating = Number(
+      document.getElementById("reviewRating").value
+    );
 
-/* =====================================
-   LOAD LISTING
-===================================== */
+    const reviewText =
+      document.getElementById("reviewText").value.trim();
+
+    if (
+      !Number.isInteger(rating) ||
+      rating < 1 ||
+      rating > 5
+    ) {
+      reviewMessage.textContent =
+        "Please select a valid star rating.";
+      return;
+    }
+
+    if (
+      reviewText.length < 5 ||
+      reviewText.length > 2000
+    ) {
+      reviewMessage.textContent =
+        "Your review must contain between 5 and 2000 characters.";
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("reviews")
+      .insert({
+        listing_id: currentListing.id,
+        reviewer_id: user.id,
+        seller_id: currentListing.seller_id,
+        rating: rating,
+        review_text: reviewText
+      });
+
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error(
+          "You have already reviewed this listing."
+        );
+      }
+
+      throw error;
+    }
+
+    reviewForm.reset();
+
+    reviewMessage.textContent =
+      "Thank you! Your review has been submitted.";
+
+    await loadReviews();
+    await loadSellerRating();
+
+  } catch (error) {
+    console.error("Review submission error:", error);
+
+    reviewMessage.textContent =
+      error.message ||
+      "Your review could not be submitted. Please try again.";
+
+  } finally {
+    submitReview.disabled = false;
+    submitReview.textContent = "Submit Review";
+  }
+});
+
+/* LOAD LISTING */
 
 async function loadListing() {
-
   if (!listingId) {
-
     showError(
       "Listing ID is missing. Please return to the marketplace and open a listing again."
     );
-
     return;
   }
 
   try {
-
     const url =
       SUPABASE_URL +
       "/rest/v1/listings" +
@@ -1013,8 +982,7 @@ async function loadListing() {
       encodeURIComponent(listingId) +
       "&status=eq.active";
 
-    const controller =
-      new AbortController();
+    const controller = new AbortController();
 
     const timeout = setTimeout(
       () => controller.abort(),
@@ -1024,25 +992,19 @@ async function loadListing() {
     let response;
 
     try {
-
       response = await fetch(url, {
         method: "GET",
-
         headers: {
           "apikey": SUPABASE_ANON_KEY,
           "Authorization": "Bearer " + SUPABASE_ANON_KEY
         },
-
         signal: controller.signal
       });
-
     } finally {
-
       clearTimeout(timeout);
     }
 
     if (!response.ok) {
-
       const errorText = await response.text();
 
       console.error(
@@ -1060,35 +1022,25 @@ async function loadListing() {
     const listings = await response.json();
 
     if (!Array.isArray(listings) || !listings.length) {
-
       showError(
         "This listing is unavailable, pending approval, or has been removed."
       );
-
       return;
     }
 
     displayListing(listings[0]);
 
-    // Reviews load separately. A review failure
-    // must not prevent listing details from appearing.
+    loadSellerRating();
     loadReviews();
 
   } catch (error) {
-
-    console.error(
-      "Listing loading error:",
-      error
-    );
+    console.error("Listing loading error:", error);
 
     if (error.name === "AbortError") {
-
       showError(
         "The connection timed out while loading this listing. Please try again."
       );
-
     } else {
-
       showError(
         error.message ||
         "Something went wrong while loading this listing."
@@ -1096,10 +1048,6 @@ async function loadListing() {
     }
   }
 }
-
-/* =====================================
-   START APPLICATION
-===================================== */
 
 loadListing();
 
