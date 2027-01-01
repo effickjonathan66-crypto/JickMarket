@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c35">
+  <title>JickMarket Phone Notifications</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px 16px;
+      background: #f3f5f9;
+      color: #202b3c;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      max-width: 430px;
+      margin: 35px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px #0000000d;
+    }
+    h1 { color: #101c35; }
+    p { line-height: 1.6; color: #68758a; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input { border: 1px solid #ddd; }
+    button {
+      border: 0;
+      background: #101c35;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; }
+    #testButton { background: #138653; }
+    #status {
+      margin-top: 18px;
+      padding: 12px;
+      background: #f2f5f9;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>JickMarket 🔔</h1>
+    <p>Enable phone notifications to receive an alert whenever a seller submits a new listing.</p>
+
+    <div id="loginArea">
+      <h3>Administrator Login</h3>
+      <input id="email" type="email"
+        placeholder="Administrator email">
+      <input id="password" type="password"
+        placeholder="Password">
+      <button id="loginButton">Sign in</button>
+    </div>
+
+    <div id="setupArea" hidden>
+      <p id="signedIn"></p>
+      <button id="enableButton">Enable phone notifications</button>
+      <button id="testButton">Send test notification</button>
+    </div>
+
+    <div id="status">Checking your account...</div>
+  </div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://svxghfkgmeynlhdltaxo.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+
+const ADMIN_EMAIL = "jonathaneffick158@gmail.com";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let session = null;
+
+const statusBox = document.getElementById("status");
+const loginArea = document.getElementById("loginArea");
+const setupArea = document.getElementById("setupArea");
+
+function status(message) {
+  statusBox.textContent = message;
+}
+
+function showSetup() {
+  loginArea.hidden = true;
+  setupArea.hidden = false;
+  document.getElementById("signedIn").textContent =
+    "Signed in as " + ADMIN_EMAIL;
+}
+
+function base64ToBytes(value) {
+  const padding = "=".repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+
+  for (let i = 0; i < raw.length; i++) {
+    output[i] = raw.charCodeAt(i);
+  }
+
+  return output;
+}
+
+async function apiRequest(url, options = {}) {
+  if (!session || !session.access_token) {
+    throw new Error("Please sign in again.");
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + session.access_token,
+      ...(options.headers || {})
+    }
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Request failed.");
+  }
+
+  return result;
+}
+
+async function checkSession() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) throw error;
+
+  session = data.session;
+
+  if (
+    session &&
+    session.user &&
+    session.user.email &&
+    session.user.email.toLowerCase() === ADMIN_EMAIL
+  ) {
+    showSetup();
+    status("Administrator account verified. You can enable notifications.");
+  } else {
+    loginArea.hidden = false;
+    setupArea.hidden = true;
+    status("Please sign in with your administrator account.");
+  }
+}
+
+document.getElementById("loginButton").addEventListener(
+  "click", async function() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (email.toLowerCase() !== ADMIN_EMAIL) {
+      status("This is not the authorized administrator email.");
+      return;
+    }
+
+    try {
+      status("Signing in...");
+
+      const { data, error } =
+        await client.auth.signInWithPassword({ email, password });
+
+      if (error) throw error;
+
+      session = data.session;
+      showSetup();
+      status("Signed in successfully. Enable phone notifications.");
+    } catch (error) {
+      status(error.message);
+    }
+  }
+);
+
+document.getElementById("enableButton").addEventListener(
+  "click", async function() {
+    const button = this;
+    button.disabled = true;
+
+    try {
+      if (!("serviceWorker" in navigator) ||
+          !("PushManager" in window) ||
+          !("Notification" in window)) {
+        throw new Error("Your browser does not support push notifications.");
+      }
+
+      if (!session) {
+        throw new Error("Please sign in first.");
+      }
+
+      status("Requesting notification permission...");
+
+      const permission = await Notification.requestPermission();
+
+      if (permission !== "granted") {
+        throw new Error("Please allow notifications in Chrome settings.");
+      }
+
+      status("Registering phone...");
+
+      const registration =
+        await navigator.serviceWorker.register("/sw.js");
+
+      await navigator.serviceWorker.ready;
+
+      const keyResult =
+        await fetch("/api/push/public-key").then(r => r.json());
+
+      if (!keyResult.success || !keyResult.publicKey) {
+        throw new Error(keyResult.message || "Could not get push key.");
+      }
+
+      let subscription =
+        await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64ToBytes(keyResult.publicKey)
+        });
+      }
+
+      await apiRequest("/api/push/subscribe", {
+        method: "POST",
+        body: JSON.stringify({
+          subscription: subscription.toJSON()
+        })
+      });
+
+      status("Success! This phone is registered for JickMarket alerts.");
+    } catch (error) {
+      status(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+);
+
+document.getElementById("testButton").addEventListener(
+  "click", async function() {
+    this.disabled = true;
+
+    try {
+      status("Sending test notification...");
+
+      const result = await apiRequest("/api/push/test", {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+
+      status(result.message);
+    } catch (error) {
+      status(error.message);
+    } finally {
+      this.disabled = false;
+    }
+  }
+);
+
+checkSession().catch(error => status(error.message));
+</script>
+</body>
+</html>
