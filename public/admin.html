@@ -11,7 +11,6 @@
   <style>
     :root {
       --navy: #101c35;
-      --navy-light: #1c2d4d;
       --gold: #d6ad55;
       --background: #f4f6fa;
       --white: #fff;
@@ -20,6 +19,7 @@
       --border: #e5e9f0;
       --green: #138653;
       --red: #c53d48;
+      --blue: #1877e8;
     }
 
     * { box-sizing: border-box; }
@@ -45,11 +45,7 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      font-size: 22px;
-      font-weight: 800;
-    }
-
+    .brand { font-size: 22px; font-weight: 800; }
     .brand span { color: var(--gold); }
 
     .topbar small {
@@ -103,7 +99,7 @@
       margin: 55px auto;
     }
 
-    .panel, .stat, .notification, .listing-card {
+    .panel, .stat, .notification, .listing-card, .seller-card {
       background: white;
       border: 1px solid var(--border);
       border-radius: 13px;
@@ -143,7 +139,8 @@
     }
 
     .primary-btn, .approve-btn, .reject-btn,
-    .read-btn, .refresh-btn {
+    .read-btn, .refresh-btn, .verify-btn,
+    .unverify-btn {
       border: 0;
       border-radius: 8px;
       padding: 11px 14px;
@@ -222,7 +219,7 @@
       font-size: 12px;
     }
 
-    .notification, .listing-card {
+    .notification, .listing-card, .seller-card {
       padding: 18px;
       margin-bottom: 12px;
       box-shadow: none;
@@ -233,13 +230,13 @@
       background: #fffdf8;
     }
 
-    .notification h3, .listing-card h3 {
+    .notification h3, .listing-card h3, .seller-card h3 {
       margin: 0 0 8px;
       font-size: 16px;
       overflow-wrap: anywhere;
     }
 
-    .notification p, .listing-card p {
+    .notification p, .listing-card p, .seller-card p {
       color: #5f6b7d;
       font-size: 13px;
       line-height: 1.6;
@@ -313,6 +310,44 @@
     .reject-btn {
       background: #fff0f1;
       color: #a72c37;
+    }
+
+    .verify-btn {
+      background: #e6f1ff;
+      color: #075dbb;
+    }
+
+    .unverify-btn {
+      background: #fff0f1;
+      color: #a72c37;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #e6f1ff;
+      color: #075dbb;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin: 4px 0;
+    }
+
+    .unverified-badge {
+      display: inline-block;
+      background: #f0f2f5;
+      color: #657084;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin: 4px 0;
+    }
+
+    .seller-actions {
+      margin-top: 13px;
     }
 
     .empty {
@@ -473,6 +508,22 @@
 
       <div id="listingsList">
         <div class="loading">Loading pending listings...</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Seller Verification ✓</h2>
+        <span>Manage verified sellers</span>
+      </div>
+
+      <p class="muted">
+        Only verify sellers after you have completed your checks.
+        Verified sellers will receive a blue badge on the marketplace.
+      </p>
+
+      <div id="sellersList">
+        <div class="loading">Loading registered sellers...</div>
       </div>
     </section>
 
@@ -739,13 +790,72 @@ function renderListings(listings) {
   }).join("");
 }
 
+function renderSellers(sellers) {
+  const container = document.getElementById("sellersList");
+
+  if (!Array.isArray(sellers) || sellers.length === 0) {
+    container.innerHTML =
+      '<div class="empty">No seller accounts found yet.</div>';
+    return;
+  }
+
+  container.innerHTML = sellers.map(function(seller) {
+    const verified = seller.verified === true;
+
+    return `
+      <article class="seller-card">
+        <h3>${escapeHTML(seller.full_name || "Seller")}</h3>
+
+        <p>
+          ${verified
+            ? '<span class="verified-badge">✓ VERIFIED SELLER</span>'
+            : '<span class="unverified-badge">NOT VERIFIED</span>'
+          }
+        </p>
+
+        <p><strong>Email:</strong> ${escapeHTML(seller.email || "Not available")}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(seller.phone || "Not provided")}</p>
+        <p><strong>Seller ID:</strong> ${escapeHTML(seller.id)}</p>
+        <p><strong>Account type:</strong> ${escapeHTML(seller.account_type || "seller")}</p>
+
+        <div class="seller-actions">
+          ${verified
+            ? `
+              <button class="unverify-btn"
+                type="button"
+                data-seller-id="${escapeHTML(seller.id)}"
+                data-verified="false">
+                Remove verification
+              </button>
+            `
+            : `
+              <button class="verify-btn"
+                type="button"
+                data-seller-id="${escapeHTML(seller.id)}"
+                data-verified="true">
+                ✓ Verify seller
+              </button>
+            `
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
 async function loadDashboard() {
   if (isLoading || !currentSession) return;
 
   isLoading = true;
 
   try {
-    const data = await adminRequest("/api/admin/dashboard");
+    const results = await Promise.all([
+      adminRequest("/api/admin/dashboard"),
+      adminRequest("/api/admin/sellers")
+    ]);
+
+    const data = results[0];
+    const sellerData = results[1];
 
     const listings = Array.isArray(data.listings)
       ? data.listings
@@ -753,6 +863,10 @@ async function loadDashboard() {
 
     const notifications = Array.isArray(data.notifications)
       ? data.notifications
+      : [];
+
+    const sellers = Array.isArray(sellerData.sellers)
+      ? sellerData.sellers
       : [];
 
     const unread = notifications.filter(function(item) {
@@ -778,6 +892,7 @@ async function loadDashboard() {
 
     renderNotifications(notifications);
     renderListings(listings);
+    renderSellers(sellers);
 
     clearMessage(dashboardMessage);
 
@@ -915,6 +1030,53 @@ document.getElementById("listingsList").addEventListener(
         status === "active"
           ? "Listing approved successfully."
           : "Listing rejected successfully.",
+        "success"
+      );
+
+      await loadDashboard();
+
+    } catch (error) {
+      showMessage(dashboardMessage, error.message, "error");
+      button.disabled = false;
+    }
+  }
+);
+
+document.getElementById("sellersList").addEventListener(
+  "click",
+  async function(event) {
+    const button = event.target.closest("[data-seller-id]");
+    if (!button) return;
+
+    const sellerId = button.dataset.sellerId;
+    const verified = button.dataset.verified === "true";
+
+    const action = verified ? "verify" : "remove verification from";
+
+    if (!window.confirm(
+      "Are you sure you want to " + action + " this seller?"
+    )) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      await adminRequest(
+        "/api/admin/sellers/" +
+        encodeURIComponent(sellerId) +
+        "/verification",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ verified })
+        }
+      );
+
+      showMessage(
+        dashboardMessage,
+        verified
+          ? "Seller verified successfully."
+          : "Seller verification removed successfully.",
         "success"
       );
 
