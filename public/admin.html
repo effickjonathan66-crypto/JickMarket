@@ -31,7 +31,7 @@
       color: var(--text);
     }
 
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
 
     .topbar {
@@ -99,7 +99,8 @@
       margin: 55px auto;
     }
 
-    .panel, .stat, .notification, .listing-card, .seller-card {
+    .panel, .stat, .notification, .listing-card,
+    .seller-card, .account-card {
       background: white;
       border: 1px solid var(--border);
       border-radius: 13px;
@@ -123,15 +124,16 @@
       font-size: 13px;
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 13px;
       border: 1px solid #dce1e9;
       border-radius: 8px;
       outline: none;
+      background: white;
     }
 
-    input:focus { border-color: var(--gold); }
+    input:focus, select:focus { border-color: var(--gold); }
 
     button:disabled {
       opacity: .55;
@@ -140,7 +142,7 @@
 
     .primary-btn, .approve-btn, .reject-btn,
     .read-btn, .refresh-btn, .verify-btn,
-    .unverify-btn {
+    .unverify-btn, .suspend-btn, .reactivate-btn {
       border: 0;
       border-radius: 8px;
       padding: 11px 14px;
@@ -181,7 +183,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 14px;
       margin-bottom: 25px;
     }
@@ -219,7 +221,8 @@
       font-size: 12px;
     }
 
-    .notification, .listing-card, .seller-card {
+    .notification, .listing-card, .seller-card,
+    .account-card {
       padding: 18px;
       margin-bottom: 12px;
       box-shadow: none;
@@ -230,13 +233,15 @@
       background: #fffdf8;
     }
 
-    .notification h3, .listing-card h3, .seller-card h3 {
+    .notification h3, .listing-card h3,
+    .seller-card h3, .account-card h3 {
       margin: 0 0 8px;
       font-size: 16px;
       overflow-wrap: anywhere;
     }
 
-    .notification p, .listing-card p, .seller-card p {
+    .notification p, .listing-card p,
+    .seller-card p, .account-card p {
       color: #5f6b7d;
       font-size: 13px;
       line-height: 1.6;
@@ -307,7 +312,7 @@
       color: #126b42;
     }
 
-    .reject-btn {
+    .reject-btn, .unverify-btn {
       background: #fff0f1;
       color: #a72c37;
     }
@@ -315,11 +320,6 @@
     .verify-btn {
       background: #e6f1ff;
       color: #075dbb;
-    }
-
-    .unverify-btn {
-      background: #fff0f1;
-      color: #a72c37;
     }
 
     .verified-badge {
@@ -346,8 +346,59 @@
       margin: 4px 0;
     }
 
-    .seller-actions {
-      margin-top: 13px;
+    .seller-actions { margin-top: 13px; }
+
+    .account-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .account-status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin: 4px 0;
+    }
+
+    .active-status {
+      background: #e5f6ed;
+      color: #126b42;
+    }
+
+    .suspended-status {
+      background: #fff0f1;
+      color: #a72c37;
+    }
+
+    .customer-tag {
+      background: #edf1f7;
+      color: #34435b;
+    }
+
+    .seller-tag {
+      background: #fff5df;
+      color: #805d19;
+    }
+
+    .account-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .suspend-btn {
+      background: #fff0f1;
+      color: #a72c37;
+    }
+
+    .reactivate-btn {
+      background: #e5f6ed;
+      color: #126b42;
     }
 
     .empty {
@@ -391,6 +442,10 @@
       font-size: 12px;
     }
 
+    @media(max-width:800px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media(max-width:650px) {
       .topbar { padding: 14px 4%; }
       .brand { font-size: 19px; }
@@ -402,6 +457,7 @@
       .dashboard-heading h1 { font-size: 22px; }
       .panel { padding: 19px; }
       .photos img { width: 90px; height: 75px; }
+      .account-toolbar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -485,6 +541,11 @@
         <strong id="unreadCount">0</strong>
         <span>Unread notifications</span>
       </div>
+
+      <div class="stat">
+        <strong id="accountCount">0</strong>
+        <span>Customer and seller accounts</span>
+      </div>
     </div>
 
     <div id="dashboardMessage" class="message"></div>
@@ -527,6 +588,41 @@
       </div>
     </section>
 
+    <!-- ACCOUNT MANAGEMENT -->
+    <section class="section" id="accountManagementSection">
+      <div class="section-title">
+        <h2>Account Management 👥</h2>
+        <span>Customers and sellers</span>
+      </div>
+
+      <p class="muted">
+        Review registered customer and seller accounts. You can suspend
+        accounts that violate marketplace rules or reactivate them later.
+        Suspended accounts are not permanently deleted.
+      </p>
+
+      <div class="account-toolbar">
+        <input
+          type="search"
+          id="accountSearch"
+          placeholder="Search name, email or phone..."
+          aria-label="Search accounts"
+        >
+
+        <select id="accountFilter" aria-label="Filter accounts">
+          <option value="all">All accounts</option>
+          <option value="customer">Customers</option>
+          <option value="seller">Sellers</option>
+          <option value="active">Active accounts</option>
+          <option value="suspended">Suspended accounts</option>
+        </select>
+      </div>
+
+      <div id="accountsList">
+        <div class="loading">Loading customer and seller accounts...</div>
+      </div>
+    </section>
+
   </section>
 </main>
 
@@ -553,6 +649,7 @@ const client = window.supabase.createClient(
 let currentSession = null;
 let isLoading = false;
 let dashboardPollTimer = null;
+let allAccounts = [];
 
 const loginSection = document.getElementById("loginSection");
 const dashboardSection = document.getElementById("dashboardSection");
@@ -843,6 +940,135 @@ function renderSellers(sellers) {
   }).join("");
 }
 
+// ACCOUNT MANAGEMENT DISPLAY
+function renderAccounts() {
+  const container = document.getElementById("accountsList");
+  const search = document.getElementById("accountSearch")
+    .value.trim().toLowerCase();
+  const filter = document.getElementById("accountFilter").value;
+
+  let accounts = allAccounts.filter(function(account) {
+    const searchable = [
+      account.full_name,
+      account.email,
+      account.phone,
+      account.id
+    ].join(" ").toLowerCase();
+
+    if (search && !searchable.includes(search)) {
+      return false;
+    }
+
+    if (
+      filter === "customer" ||
+      filter === "seller"
+    ) {
+      return account.account_type === filter;
+    }
+
+    if (filter === "active") {
+      return !account.suspended;
+    }
+
+    if (filter === "suspended") {
+      return account.suspended;
+    }
+
+    return true;
+  });
+
+  if (accounts.length === 0) {
+    container.innerHTML =
+      '<div class="empty">No matching accounts found.</div>';
+    return;
+  }
+
+  container.innerHTML = accounts.map(function(account) {
+    const suspended = account.suspended === true;
+
+    const accountType = account.account_type === "seller"
+      ? "Seller"
+      : "Customer";
+
+    return `
+      <article class="account-card">
+        <h3>${escapeHTML(account.full_name || "Unnamed account")}</h3>
+
+        <p>
+          <span class="account-status ${suspended ? "suspended-status" : "active-status"}">
+            ${suspended ? "SUSPENDED" : "ACTIVE"}
+          </span>
+
+          <span class="account-status ${account.account_type === "seller" ? "seller-tag" : "customer-tag"}">
+            ${escapeHTML(accountType.toUpperCase())}
+          </span>
+        </p>
+
+        <p><strong>Email:</strong> ${escapeHTML(account.email || "Not available")}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(account.phone || "Not provided")}</p>
+        <p><strong>Account ID:</strong> ${escapeHTML(account.id)}</p>
+        <p><strong>Registered:</strong> ${escapeHTML(formatDate(account.created_at))}</p>
+
+        ${suspended && account.banned_until
+          ? `<p><strong>Suspended until:</strong> ${escapeHTML(formatDate(account.banned_until))}</p>`
+          : ""
+        }
+
+        <div class="account-actions">
+          ${suspended
+            ? `
+              <button
+                class="reactivate-btn"
+                type="button"
+                data-account-id="${escapeHTML(account.id)}"
+                data-suspended="false">
+                Reactivate account
+              </button>
+            `
+            : `
+              <button
+                class="suspend-btn"
+                type="button"
+                data-account-id="${escapeHTML(account.id)}"
+                data-suspended="true">
+                Suspend account
+              </button>
+            `
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// LOAD ALL ACCOUNT RECORDS
+async function loadAccounts() {
+  const container = document.getElementById("accountsList");
+  container.innerHTML =
+    '<div class="loading">Loading customer and seller accounts...</div>';
+
+  try {
+    const result = await adminRequest("/api/admin/accounts");
+
+    allAccounts = Array.isArray(result.accounts)
+      ? result.accounts
+      : [];
+
+    document.getElementById("accountCount").textContent =
+      allAccounts.length;
+
+    renderAccounts();
+
+  } catch (error) {
+    container.innerHTML =
+      '<div class="empty">Could not load accounts. ' +
+      escapeHTML(error.message) +
+      '</div>';
+
+    throw error;
+  }
+}
+
 async function loadDashboard() {
   if (isLoading || !currentSession) return;
 
@@ -851,11 +1077,13 @@ async function loadDashboard() {
   try {
     const results = await Promise.all([
       adminRequest("/api/admin/dashboard"),
-      adminRequest("/api/admin/sellers")
+      adminRequest("/api/admin/sellers"),
+      adminRequest("/api/admin/accounts")
     ]);
 
     const data = results[0];
     const sellerData = results[1];
+    const accountData = results[2];
 
     const listings = Array.isArray(data.listings)
       ? data.listings
@@ -867,6 +1095,10 @@ async function loadDashboard() {
 
     const sellers = Array.isArray(sellerData.sellers)
       ? sellerData.sellers
+      : [];
+
+    allAccounts = Array.isArray(accountData.accounts)
+      ? accountData.accounts
       : [];
 
     const unread = notifications.filter(function(item) {
@@ -882,6 +1114,9 @@ async function loadDashboard() {
     document.getElementById("unreadCount").textContent =
       unread;
 
+    document.getElementById("accountCount").textContent =
+      allAccounts.length;
+
     bellBadge.textContent = unread > 99 ? "99+" : String(unread);
     bellBadge.classList.toggle("hidden", unread === 0);
 
@@ -893,6 +1128,7 @@ async function loadDashboard() {
     renderNotifications(notifications);
     renderListings(listings);
     renderSellers(sellers);
+    renderAccounts();
 
     clearMessage(dashboardMessage);
 
@@ -962,6 +1198,16 @@ notificationBell.addEventListener("click", function() {
     block: "start"
   });
 });
+
+document.getElementById("accountSearch").addEventListener(
+  "input",
+  renderAccounts
+);
+
+document.getElementById("accountFilter").addEventListener(
+  "change",
+  renderAccounts
+);
 
 document.addEventListener("visibilitychange", function() {
   if (!document.hidden && currentSession) {
@@ -1077,6 +1323,73 @@ document.getElementById("sellersList").addEventListener(
         verified
           ? "Seller verified successfully."
           : "Seller verification removed successfully.",
+        "success"
+      );
+
+      await loadDashboard();
+
+    } catch (error) {
+      showMessage(dashboardMessage, error.message, "error");
+      button.disabled = false;
+    }
+  }
+);
+
+// SUSPEND OR REACTIVATE CUSTOMER/SELLER
+document.getElementById("accountsList").addEventListener(
+  "click",
+  async function(event) {
+    const button = event.target.closest("[data-account-id]");
+    if (!button) return;
+
+    const accountId = button.dataset.accountId;
+    const suspended = button.dataset.suspended === "true";
+
+    const account = allAccounts.find(function(item) {
+      return item.id === accountId;
+    });
+
+    if (!account) {
+      showMessage(
+        dashboardMessage,
+        "Account could not be found. Refresh the dashboard.",
+        "error"
+      );
+      return;
+    }
+
+    const action = suspended ? "suspend" : "reactivate";
+
+    const confirmation = suspended
+      ? "Are you sure you want to suspend " +
+        (account.full_name || "this account") +
+        "? This will prevent new sign-ins."
+      : "Are you sure you want to reactivate " +
+        (account.full_name || "this account") + "?";
+
+    if (!window.confirm(confirmation)) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const result = await adminRequest(
+        "/api/admin/accounts/" +
+        encodeURIComponent(accountId) +
+        "/status",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ suspended })
+        }
+      );
+
+      showMessage(
+        dashboardMessage,
+        result.message ||
+          (suspended
+            ? "Account suspended successfully."
+            : "Account reactivated successfully."),
         "success"
       );
 
