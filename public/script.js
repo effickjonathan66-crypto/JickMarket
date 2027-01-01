@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let allListings = [];
   let sellerRatings = {};
+  let verifiedSellers = new Set();
   let selectedCategory = "all";
 
   if (year) {
@@ -59,6 +60,40 @@ document.addEventListener("DOMContentLoaded", () => {
     if (value.includes("professional")) return "service-visual";
 
     return "property-visual";
+  }
+
+  function getVerifiedBadge(sellerId) {
+    if (!sellerId || !verifiedSellers.has(sellerId)) {
+      return "";
+    }
+
+    return `
+      <span style="
+        display:inline-flex;
+        align-items:center;
+        gap:5px;
+        margin:5px 0 10px;
+        padding:5px 10px;
+        border-radius:20px;
+        background:#e8f2ff;
+        color:#0866d6;
+        border:1px solid #b7d5ff;
+        font-size:12px;
+        font-weight:700;
+      ">
+        <span style="
+          display:inline-grid;
+          place-items:center;
+          width:16px;
+          height:16px;
+          border-radius:50%;
+          background:#0866d6;
+          color:white;
+          font-size:11px;
+        ">✓</span>
+        Verified Seller
+      </span>
+    `;
   }
 
   function getSellerRating(sellerId) {
@@ -145,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<span class="visual-symbol">✦</span>`;
 
       const sellerRating = getSellerRating(listing.seller_id);
+      const verifiedBadge = getVerifiedBadge(listing.seller_id);
 
       return `
         <article class="listing-card"
@@ -159,6 +195,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="listing-type">${category}</span>
 
             <h3>${title}</h3>
+
+            ${verifiedBadge}
 
             ${sellerRating}
 
@@ -244,6 +282,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  async function loadVerifiedSellers() {
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/seller_verifications?select=seller_id&verified=eq.true`,
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          cache: "no-store"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Could not load verified sellers: " + response.status
+        );
+      }
+
+      const sellers = await response.json();
+
+      verifiedSellers = new Set(
+        sellers
+          .filter(seller => seller.seller_id)
+          .map(seller => seller.seller_id)
+      );
+
+    } catch (error) {
+      console.error("JickMarket verification loading error:", error);
+      verifiedSellers = new Set();
+    }
+  }
+
   async function loadListings() {
     if (!listingGrid) return;
 
@@ -272,7 +343,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       allListings = await response.json();
 
-      await loadSellerRatings();
+      await Promise.all([
+        loadSellerRatings(),
+        loadVerifiedSellers()
+      ]);
 
       renderListings();
 
@@ -367,6 +441,5 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   });
 
-  // Load approved listings and seller ratings.
   loadListings();
 });
