@@ -242,6 +242,13 @@
       font-size: 13px;
     }
 
+    .service-error {
+      color: #a12626;
+      padding: 12px;
+      background: #fff0f0;
+      border-radius: 7px;
+    }
+
     @media (max-width: 750px) {
       .details-layout {
         grid-template-columns: 1fr;
@@ -265,631 +272,838 @@
 
 <body>
 
-  <header>
-    <div class="container">
-      <a href="index.html" class="logo">JICKMARKET</a>
-    </div>
-  </header>
+<header>
+  <div class="container">
+    <a href="index.html" class="logo">JICKMARKET</a>
+  </div>
+</header>
 
-  <main class="details-container">
+<main class="details-container">
 
-    <a href="index.html" class="back-link">
-      ← Back to Marketplace
-    </a>
+  <a href="index.html" class="back-link">
+    ← Back to Marketplace
+  </a>
 
-    <a href="favourites.html" class="favourites-link">
-      ❤️ My Favourites
-    </a>
+  <a href="favourites.html" class="favourites-link">
+    ❤️ My Favourites
+  </a>
 
-    <div id="listingContent" class="loading-message">
-      Loading listing details...
-    </div>
+  <div id="listingContent" class="loading-message">
+    Loading listing details...
+  </div>
 
-    <section id="reviewsSection" class="reviews-section" hidden>
-      <h2>⭐ Customer Reviews</h2>
+  <section id="reviewsSection" class="reviews-section" hidden>
 
-      <p id="reviewSummary" class="review-summary">
-        Loading reviews...
+    <h2>⭐ Customer Reviews</h2>
+
+    <p id="reviewSummary" class="review-summary">
+      Loading reviews...
+    </p>
+
+    <form id="reviewForm" class="review-form">
+
+      <h3>Write a Review</h3>
+
+      <p>
+        Share your experience with this seller.
+        You must be logged in to submit a review.
       </p>
 
-      <form id="reviewForm" class="review-form">
+      <label for="reviewRating">Your rating</label>
 
-        <h3>Write a Review</h3>
+      <select id="reviewRating" required>
+        <option value="">Choose a rating</option>
+        <option value="5">★★★★★ - Excellent</option>
+        <option value="4">★★★★ - Very good</option>
+        <option value="3">★★★ - Good</option>
+        <option value="2">★★ - Fair</option>
+        <option value="1">★ - Poor</option>
+      </select>
 
-        <p>
-          Share your experience with this seller.
-          You must be logged in to submit a review.
-        </p>
+      <label for="reviewText">Your review</label>
 
-        <label for="reviewRating">Your rating</label>
+      <textarea
+        id="reviewText"
+        minlength="5"
+        maxlength="2000"
+        placeholder="Describe your experience with this seller..."
+        required
+      ></textarea>
 
-        <select id="reviewRating" required>
-          <option value="">Choose a rating</option>
-          <option value="5">★★★★★ - Excellent</option>
-          <option value="4">★★★★ - Very good</option>
-          <option value="3">★★★ - Good</option>
-          <option value="2">★★ - Fair</option>
-          <option value="1">★ - Poor</option>
-        </select>
+      <button
+        type="submit"
+        id="submitReview"
+        class="submit-review"
+      >
+        Submit Review
+      </button>
 
-        <label for="reviewText">Your review</label>
+      <p
+        id="reviewMessage"
+        class="review-message"
+        aria-live="polite"
+      ></p>
 
-        <textarea
-          id="reviewText"
-          minlength="5"
-          maxlength="2000"
-          placeholder="Describe your experience with this seller..."
-          required
-        ></textarea>
+    </form>
 
-        <button
-          type="submit"
-          id="submitReview"
-          class="submit-review"
-        >
-          Submit Review
-        </button>
+    <div id="reviewsList">
+      Loading customer reviews...
+    </div>
 
-        <p
-          id="reviewMessage"
-          class="review-message"
-          aria-live="polite"
-        ></p>
+  </section>
 
-      </form>
+</main>
 
-      <div id="reviewsList">
-        Loading customer reviews...
-      </div>
+<!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    </section>
+<script>
+"use strict";
 
-  </main>
+/* =====================================
+   CONFIGURATION
+===================================== */
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+const SUPABASE_URL =
+  "https://svxghfkgmeynlhdltaxo.supabase.co";
 
-  <script>
-    "use strict";
+const SUPABASE_ANON_KEY =
+  "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
 
-    const SUPABASE_URL =
-      "https://svxghfkgmeynlhdltaxo.supabase.co";
+const STORAGE_KEY = "jickmarket_favourites";
 
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+const listingContent =
+  document.getElementById("listingContent");
 
-    const STORAGE_KEY = "jickmarket_favourites";
+const reviewsSection =
+  document.getElementById("reviewsSection");
 
-    const supabase = window.supabase.createClient(
+const reviewsList =
+  document.getElementById("reviewsList");
+
+const reviewSummary =
+  document.getElementById("reviewSummary");
+
+const reviewForm =
+  document.getElementById("reviewForm");
+
+const reviewMessage =
+  document.getElementById("reviewMessage");
+
+const submitReview =
+  document.getElementById("submitReview");
+
+const params = new URLSearchParams(
+  window.location.search
+);
+
+const listingId = params.get("id");
+
+let currentListing = null;
+
+/* =====================================
+   SUPABASE INITIALIZATION
+===================================== */
+
+let supabaseClient = null;
+
+try {
+  if (
+    window.supabase &&
+    typeof window.supabase.createClient === "function"
+  ) {
+    supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY
     );
+  }
+} catch (error) {
+  console.error("Supabase initialization error:", error);
+}
 
-    const listingContent =
-      document.getElementById("listingContent");
+/* =====================================
+   SECURITY HELPER
+===================================== */
 
-    const reviewsSection =
-      document.getElementById("reviewsSection");
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-    const reviewsList =
-      document.getElementById("reviewsList");
+/* =====================================
+   FAVOURITES
+===================================== */
 
-    const reviewSummary =
-      document.getElementById("reviewSummary");
-
-    const reviewForm =
-      document.getElementById("reviewForm");
-
-    const reviewMessage =
-      document.getElementById("reviewMessage");
-
-    const submitReview =
-      document.getElementById("submitReview");
-
-    const params = new URLSearchParams(
-      window.location.search
+function getFavourites() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
     );
 
-    const listingId = params.get("id");
+    return Array.isArray(saved) ? saved : [];
 
-    let currentListing = null;
+  } catch {
+    return [];
+  }
+}
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
-    }
+function saveFavourites(favourites) {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(favourites)
+  );
+}
 
-    function getFavourites() {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(STORAGE_KEY) || "[]"
-        );
+function isFavourite(id) {
+  return getFavourites().some(
+    item => String(item.id) === String(id)
+  );
+}
 
-        return Array.isArray(saved) ? saved : [];
-      } catch {
-        return [];
-      }
-    }
+function toggleFavourite() {
+  if (!currentListing) return;
 
-    function saveFavourites(favourites) {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(favourites)
-      );
-    }
+  let favourites = getFavourites();
 
-    function isFavourite(id) {
-      return getFavourites().some(
-        item => String(item.id) === String(id)
-      );
-    }
+  if (isFavourite(currentListing.id)) {
 
-    function toggleFavourite() {
-      if (!currentListing) return;
+    favourites = favourites.filter(
+      item => String(item.id) !== String(currentListing.id)
+    );
 
-      let favourites = getFavourites();
+    saveFavourites(favourites);
+    updateFavouriteButton();
 
-      if (isFavourite(currentListing.id)) {
-        favourites = favourites.filter(
-          item => String(item.id) !== String(currentListing.id)
-        );
+    alert("Listing removed from your favourites.");
 
-        saveFavourites(favourites);
-        updateFavouriteButton();
+  } else {
 
-        alert("Listing removed from your favourites.");
+    const images = Array.isArray(currentListing.image_urls)
+      ? currentListing.image_urls
+      : [];
 
-      } else {
-        const images = Array.isArray(currentListing.image_urls)
-          ? currentListing.image_urls
-          : [];
+    const image = images.find(url =>
+      typeof url === "string" &&
+      url.startsWith("https://")
+    ) || "";
 
-        const image = images.find(url =>
-          typeof url === "string" &&
-          url.startsWith("https://")
-        ) || "";
+    favourites.push({
+      id: currentListing.id,
+      title: currentListing.title,
+      category: currentListing.category,
+      price: currentListing.price,
+      location: currentListing.location,
+      image: image
+    });
 
-        favourites.push({
-          id: currentListing.id,
-          title: currentListing.title,
-          category: currentListing.category,
-          price: currentListing.price,
-          location: currentListing.location,
-          image: image
-        });
+    saveFavourites(favourites);
+    updateFavouriteButton();
 
-        saveFavourites(favourites);
-        updateFavouriteButton();
+    alert("Listing saved to your favourites!");
+  }
+}
 
-        alert("Listing saved to your favourites!");
-      }
-    }
+function updateFavouriteButton() {
+  const button =
+    document.getElementById("favouriteButton");
 
-    function updateFavouriteButton() {
-      const button =
-        document.getElementById("favouriteButton");
+  if (!button || !currentListing) return;
 
-      if (!button || !currentListing) return;
+  const saved = isFavourite(currentListing.id);
 
-      const saved = isFavourite(currentListing.id);
+  button.textContent = saved
+    ? "❤️ Saved to Favourites"
+    : "♡ Save to Favourites";
 
-      button.textContent = saved
-        ? "❤️ Saved to Favourites"
-        : "♡ Save to Favourites";
+  button.classList.toggle("saved", saved);
 
-      button.classList.toggle("saved", saved);
-      button.setAttribute("aria-pressed", String(saved));
-    }
+  button.setAttribute(
+    "aria-pressed",
+    String(saved)
+  );
+}
 
-    function formatPrice(price, priceType) {
-      if (price === null || price === undefined || price === "") {
-        return "Contact seller for price";
-      }
+/* =====================================
+   PRICE FORMATTING
+===================================== */
 
-      const amount = Number(price);
+function formatPrice(price, priceType) {
+  if (
+    price === null ||
+    price === undefined ||
+    price === ""
+  ) {
+    return "Contact seller for price";
+  }
 
-      if (!Number.isFinite(amount)) {
-        return "Contact seller for price";
-      }
+  const amount = Number(price);
 
-      const formatted =
-        "GH₵ " + amount.toLocaleString("en-GH");
+  if (!Number.isFinite(amount)) {
+    return "Contact seller for price";
+  }
 
-      return priceType === "negotiable"
-        ? formatted + " (Negotiable)"
-        : formatted;
-    }
+  const formatted =
+    "GH₵ " + amount.toLocaleString("en-GH");
 
-    function showError(message) {
-      listingContent.innerHTML = `
-        <div class="loading-message">
-          ${escapeHTML(message)}
-          <p>
-            <a href="index.html">Return to marketplace</a>
-          </p>
+  return priceType === "negotiable"
+    ? formatted + " (Negotiable)"
+    : formatted;
+}
+
+/* =====================================
+   ERROR DISPLAY
+===================================== */
+
+function showError(message) {
+  listingContent.className = "loading-message";
+
+  listingContent.innerHTML = `
+    <div class="service-error">
+      ${escapeHTML(message)}
+    </div>
+
+    <p>
+      <a href="index.html">
+        Return to marketplace
+      </a>
+    </p>
+  `;
+}
+
+/* =====================================
+   DISPLAY LISTING
+===================================== */
+
+function displayListing(listing) {
+  currentListing = listing;
+
+  const images = Array.isArray(listing.image_urls)
+    ? listing.image_urls.filter(url =>
+        typeof url === "string" &&
+        url.startsWith("https://")
+      )
+    : [];
+
+  const mainImage = images.length
+    ? `
+      <img
+        id="mainListingImage"
+        class="main-image"
+        src="${escapeHTML(images[0])}"
+        alt="${escapeHTML(listing.title)}"
+      >
+    `
+    : `
+      <div
+        class="main-image"
+        style="display:grid;place-items:center;"
+      >
+        No image available
+      </div>
+    `;
+
+  const thumbnails = images.map((url, index) => `
+    <img
+      src="${escapeHTML(url)}"
+      alt="Listing photo ${index + 1}"
+      class="${index === 0 ? "active" : ""}"
+      data-image-index="${index}"
+    >
+  `).join("");
+
+  const phone = String(
+    listing.contact_phone || ""
+  ).replace(/[^\d+]/g, "");
+
+  let whatsapp = phone.replace(/\D/g, "");
+
+  if (whatsapp.startsWith("0")) {
+    whatsapp = "233" + whatsapp.substring(1);
+  }
+
+  const contactHTML = phone ? `
+    <div class="contact-buttons">
+
+      <a
+        class="call-button"
+        href="tel:${escapeHTML(phone)}"
+      >
+        Call Seller
+      </a>
+
+      <a
+        class="whatsapp-button"
+        href="https://wa.me/${escapeHTML(whatsapp)}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        WhatsApp Seller
+      </a>
+
+    </div>
+  ` : `
+    <p>Seller contact details are unavailable.</p>
+  `;
+
+  listingContent.className = "";
+
+  listingContent.innerHTML = `
+    <div class="details-layout">
+
+      <div>
+
+        ${mainImage}
+
+        <div class="thumbnail-gallery">
+          ${thumbnails}
         </div>
-      `;
-    }
 
-    function displayListing(listing) {
-      currentListing = listing;
+      </div>
 
-      const images = Array.isArray(listing.image_urls)
-        ? listing.image_urls.filter(url =>
-            typeof url === "string" &&
-            url.startsWith("https://")
-          )
-        : [];
+      <div>
 
-      const mainImage = images.length
-        ? `<img
-             id="mainListingImage"
-             class="main-image"
-             src="${escapeHTML(images[0])}"
-             alt="${escapeHTML(listing.title)}"
-           >`
-        : `<div class="main-image"
-             style="display:grid;place-items:center;">
-             No image available
-           </div>`;
+        <span class="details-category">
+          ${escapeHTML(listing.category)}
+        </span>
 
-      const thumbnails = images.map((url, index) => `
-        <img
-          src="${escapeHTML(url)}"
-          alt="Listing photo ${index + 1}"
-          class="${index === 0 ? "active" : ""}"
-          data-image-index="${index}"
+        <h1 class="details-title">
+          ${escapeHTML(listing.title)}
+        </h1>
+
+        <div class="details-price">
+          ${escapeHTML(
+            formatPrice(listing.price, listing.price_type)
+          )}
+        </div>
+
+        <p class="details-location">
+          📍 ${escapeHTML(
+            listing.location || "Location not provided"
+          )}
+        </p>
+
+        <h3>Description</h3>
+
+        <p class="details-description">
+          ${escapeHTML(
+            listing.description || "No description provided."
+          )}
+        </p>
+
+        <button
+          type="button"
+          id="favouriteButton"
+          class="favourite-button"
+          aria-pressed="false"
         >
-      `).join("");
+          ♡ Save to Favourites
+        </button>
 
-      const phone = String(listing.contact_phone || "")
-        .replace(/[^\d+]/g, "");
+        ${contactHTML}
 
-      let whatsapp = phone.replace(/\D/g, "");
+      </div>
 
-      if (whatsapp.startsWith("0")) {
-        whatsapp = "233" + whatsapp.substring(1);
+    </div>
+  `;
+
+  document.title =
+    listing.title + " | JickMarket";
+
+  document
+    .getElementById("favouriteButton")
+    .addEventListener("click", toggleFavourite);
+
+  updateFavouriteButton();
+
+  document.querySelectorAll(
+    ".thumbnail-gallery img"
+  ).forEach(img => {
+
+    img.addEventListener("click", () => {
+
+      const index = Number(
+        img.dataset.imageIndex
+      );
+
+      const main =
+        document.getElementById("mainListingImage");
+
+      if (main && images[index]) {
+        main.src = images[index];
       }
-
-      const contactHTML = phone ? `
-        <div class="contact-buttons">
-
-          <a
-            class="call-button"
-            href="tel:${escapeHTML(phone)}"
-          >
-            Call Seller
-          </a>
-
-          <a
-            class="whatsapp-button"
-            href="https://wa.me/${escapeHTML(whatsapp)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            WhatsApp Seller
-          </a>
-
-        </div>
-      ` : `
-        <p>Seller contact details are unavailable.</p>
-      `;
-
-      listingContent.className = "";
-
-      listingContent.innerHTML = `
-        <div class="details-layout">
-
-          <div>
-            ${mainImage}
-
-            <div class="thumbnail-gallery">
-              ${thumbnails}
-            </div>
-          </div>
-
-          <div>
-
-            <span class="details-category">
-              ${escapeHTML(listing.category)}
-            </span>
-
-            <h1 class="details-title">
-              ${escapeHTML(listing.title)}
-            </h1>
-
-            <div class="details-price">
-              ${escapeHTML(
-                formatPrice(listing.price, listing.price_type)
-              )}
-            </div>
-
-            <p class="details-location">
-              📍 ${escapeHTML(
-                listing.location || "Location not provided"
-              )}
-            </p>
-
-            <h3>Description</h3>
-
-            <p class="details-description">
-              ${escapeHTML(
-                listing.description || "No description provided."
-              )}
-            </p>
-
-            <button
-              type="button"
-              id="favouriteButton"
-              class="favourite-button"
-              aria-pressed="false"
-            >
-              ♡ Save to Favourites
-            </button>
-
-            ${contactHTML}
-
-          </div>
-
-        </div>
-      `;
-
-      document.title = listing.title + " | JickMarket";
-
-      document
-        .getElementById("favouriteButton")
-        .addEventListener("click", toggleFavourite);
-
-      updateFavouriteButton();
 
       document.querySelectorAll(
         ".thumbnail-gallery img"
-      ).forEach(img => {
-        img.addEventListener("click", () => {
-          const index = Number(img.dataset.imageIndex);
-          const main =
-            document.getElementById("mainListingImage");
-
-          if (main && images[index]) {
-            main.src = images[index];
-          }
-
-          document.querySelectorAll(
-            ".thumbnail-gallery img"
-          ).forEach(item => {
-            item.classList.remove("active");
-          });
-
-          img.classList.add("active");
-        });
+      ).forEach(item => {
+        item.classList.remove("active");
       });
-    }
 
-    function renderReviews(reviews) {
-      if (!reviews.length) {
-        reviewSummary.textContent =
-          "No reviews yet. Be the first to review this seller.";
-
-        reviewsList.innerHTML =
-          "<p>No customer reviews have been submitted yet.</p>";
-
-        return;
-      }
-
-      const total = reviews.reduce(
-        (sum, review) => sum + Number(review.rating),
-        0
-      );
-
-      const average = total / reviews.length;
-
-      reviewSummary.textContent =
-        average.toFixed(1) + " out of 5 stars · " +
-        reviews.length + " review(s)";
-
-      reviewsList.innerHTML = reviews.map(review => {
-        const stars =
-          "★".repeat(Number(review.rating)) +
-          "☆".repeat(5 - Number(review.rating));
-
-        const date = new Date(
-          review.created_at
-        ).toLocaleDateString();
-
-        return `
-          <article class="review-card">
-
-            <div class="review-stars">
-              ${stars}
-            </div>
-
-            <p class="review-text">
-              ${escapeHTML(review.review_text)}
-            </p>
-
-            <p class="review-date">
-              Posted ${escapeHTML(date)}
-            </p>
-
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function loadReviews() {
-      if (!currentListing) return;
-
-      reviewsSection.hidden = false;
-
-      try {
-        const { data, error } = await supabase
-          .from("reviews")
-          .select("id,rating,review_text,created_at")
-          .eq("listing_id", currentListing.id)
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
-
-        renderReviews(data || []);
-
-      } catch (error) {
-        console.error("Review loading error:", error);
-
-        reviewSummary.textContent =
-          "Reviews could not be loaded.";
-
-        reviewsList.textContent =
-          "Please refresh the page and try again.";
-      }
-    }
-
-    reviewForm.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      if (!currentListing) return;
-
-      reviewMessage.textContent = "";
-      submitReview.disabled = true;
-      submitReview.textContent = "Submitting...";
-
-      try {
-        const {
-          data: { user },
-          error: userError
-        } = await supabase.auth.getUser();
-
-        if (userError || !user) {
-          reviewMessage.textContent =
-            "Please log in to your JickMarket account before submitting a review.";
-
-          reviewMessage.innerHTML +=
-            ' <a href="account.html">Log in here</a>';
-
-          return;
-        }
-
-        if (user.id === currentListing.seller_id) {
-          reviewMessage.textContent =
-            "You cannot review your own listing.";
-          return;
-        }
-
-        const rating = Number(
-          document.getElementById("reviewRating").value
-        );
-
-        const reviewText =
-          document.getElementById("reviewText").value.trim();
-
-        if (
-          !Number.isInteger(rating) ||
-          rating < 1 ||
-          rating > 5
-        ) {
-          reviewMessage.textContent =
-            "Please select a valid star rating.";
-          return;
-        }
-
-        if (reviewText.length < 5 || reviewText.length > 2000) {
-          reviewMessage.textContent =
-            "Your review must contain between 5 and 2000 characters.";
-          return;
-        }
-
-        const { error } = await supabase
-          .from("reviews")
-          .insert({
-            listing_id: currentListing.id,
-            reviewer_id: user.id,
-            seller_id: currentListing.seller_id,
-            rating: rating,
-            review_text: reviewText
-          });
-
-        if (error) {
-          if (error.code === "23505") {
-            throw new Error(
-              "You have already reviewed this listing."
-            );
-          }
-
-          throw error;
-        }
-
-        reviewForm.reset();
-
-        reviewMessage.textContent =
-          "Thank you! Your review has been submitted.";
-
-        await loadReviews();
-
-      } catch (error) {
-        console.error("Review submission error:", error);
-
-        reviewMessage.textContent =
-          error.message ||
-          "Your review could not be submitted. Please try again.";
-
-      } finally {
-        submitReview.disabled = false;
-        submitReview.textContent = "Submit Review";
-      }
+      img.classList.add("active");
     });
 
-    async function loadListing() {
-      if (!listingId) {
-        showError("Listing ID is missing.");
+  });
+}
+
+/* =====================================
+   REVIEWS
+===================================== */
+
+function renderReviews(reviews) {
+  if (!reviews.length) {
+
+    reviewSummary.textContent =
+      "No reviews yet. Be the first to review this listing.";
+
+    reviewsList.textContent =
+      "No customer reviews have been submitted yet.";
+
+    return;
+  }
+
+  const total = reviews.reduce(
+    (sum, review) =>
+      sum + Number(review.rating),
+    0
+  );
+
+  const average = total / reviews.length;
+
+  reviewSummary.textContent =
+    average.toFixed(1) +
+    " out of 5 stars · " +
+    reviews.length +
+    " review(s)";
+
+  reviewsList.innerHTML = reviews.map(review => {
+
+    const rating = Number(review.rating);
+
+    const stars =
+      "★".repeat(rating) +
+      "☆".repeat(5 - rating);
+
+    const date = new Date(
+      review.created_at
+    ).toLocaleDateString();
+
+    return `
+      <article class="review-card">
+
+        <div class="review-stars">
+          ${stars}
+        </div>
+
+        <p class="review-text">
+          ${escapeHTML(review.review_text)}
+        </p>
+
+        <p class="review-date">
+          Posted ${escapeHTML(date)}
+        </p>
+
+      </article>
+    `;
+
+  }).join("");
+}
+
+async function loadReviews() {
+  if (!currentListing) return;
+
+  reviewsSection.hidden = false;
+
+  if (!supabaseClient) {
+
+    reviewSummary.textContent =
+      "The reviews service is currently unavailable.";
+
+    reviewsList.textContent =
+      "Please refresh the page later to view reviews.";
+
+    return;
+  }
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .from("reviews")
+      .select("id,rating,review_text,created_at")
+      .eq("listing_id", currentListing.id)
+      .order("created_at", {
+        ascending: false
+      });
+
+    if (error) throw error;
+
+    renderReviews(data || []);
+
+  } catch (error) {
+
+    console.error(
+      "Review loading error:",
+      error
+    );
+
+    reviewSummary.textContent =
+      "Reviews could not be loaded.";
+
+    reviewsList.textContent =
+      "Please refresh the page and try again.";
+  }
+}
+
+/* =====================================
+   SUBMIT REVIEW
+===================================== */
+
+reviewForm.addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if (!currentListing) return;
+
+    if (!supabaseClient) {
+      reviewMessage.textContent =
+        "The review service is unavailable. Please refresh the page.";
+      return;
+    }
+
+    reviewMessage.textContent = "";
+
+    submitReview.disabled = true;
+    submitReview.textContent = "Submitting...";
+
+    try {
+
+      const {
+        data: { user },
+        error: userError
+      } = await supabaseClient.auth.getUser();
+
+      if (userError || !user) {
+
+        reviewMessage.textContent =
+          "Please log in before submitting a review.";
+
+        const loginLink =
+          document.createElement("a");
+
+        loginLink.href = "account.html";
+        loginLink.textContent = " Log in here";
+
+        reviewMessage.appendChild(loginLink);
+
         return;
       }
 
-      try {
-        const url =
-          SUPABASE_URL +
-          "/rest/v1/listings" +
-          "?select=id,seller_id,title,category,description,price,price_type,location,contact_phone,image_urls" +
-          "&id=eq." + encodeURIComponent(listingId) +
-          "&status=eq.active";
+      if (user.id === currentListing.seller_id) {
 
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": "Bearer " + SUPABASE_ANON_KEY
-          }
+        reviewMessage.textContent =
+          "You cannot review your own listing.";
+
+        return;
+      }
+
+      const rating = Number(
+        document.getElementById("reviewRating").value
+      );
+
+      const reviewText =
+        document.getElementById("reviewText")
+          .value.trim();
+
+      if (
+        !Number.isInteger(rating) ||
+        rating < 1 ||
+        rating > 5
+      ) {
+        reviewMessage.textContent =
+          "Please select a valid star rating.";
+
+        return;
+      }
+
+      if (
+        reviewText.length < 5 ||
+        reviewText.length > 2000
+      ) {
+        reviewMessage.textContent =
+          "Your review must contain between 5 and 2000 characters.";
+
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("reviews")
+        .insert({
+          listing_id: currentListing.id,
+          reviewer_id: user.id,
+          seller_id: currentListing.seller_id,
+          rating: rating,
+          review_text: reviewText
         });
 
-        if (!response.ok) {
-          throw new Error("Unable to load listing.");
-        }
+      if (error) {
 
-        const listings = await response.json();
-
-        if (!listings.length) {
-          showError(
-            "This listing is unavailable or has been removed."
+        if (error.code === "23505") {
+          throw new Error(
+            "You have already reviewed this listing."
           );
-          return;
         }
 
-        displayListing(listings[0]);
-        await loadReviews();
-
-      } catch (error) {
-        console.error(error);
-
-        showError(
-          "Something went wrong while loading this listing. Please try again."
-        );
+        throw error;
       }
+
+      reviewForm.reset();
+
+      reviewMessage.textContent =
+        "Thank you! Your review has been submitted.";
+
+      await loadReviews();
+
+    } catch (error) {
+
+      console.error(
+        "Review submission error:",
+        error
+      );
+
+      reviewMessage.textContent =
+        error.message ||
+        "Your review could not be submitted. Please try again.";
+
+    } finally {
+
+      submitReview.disabled = false;
+      submitReview.textContent = "Submit Review";
     }
 
-    loadListing();
-  </script>
+  }
+);
+
+/* =====================================
+   LOAD LISTING
+===================================== */
+
+async function loadListing() {
+
+  if (!listingId) {
+
+    showError(
+      "Listing ID is missing. Please return to the marketplace and open a listing again."
+    );
+
+    return;
+  }
+
+  try {
+
+    const url =
+      SUPABASE_URL +
+      "/rest/v1/listings" +
+      "?select=id,seller_id,title,category,description,price,price_type,location,contact_phone,image_urls" +
+      "&id=eq." +
+      encodeURIComponent(listingId) +
+      "&status=eq.active";
+
+    const controller =
+      new AbortController();
+
+    const timeout = setTimeout(
+      () => controller.abort(),
+      15000
+    );
+
+    let response;
+
+    try {
+
+      response = await fetch(url, {
+        method: "GET",
+
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY
+        },
+
+        signal: controller.signal
+      });
+
+    } finally {
+
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+
+      const errorText = await response.text();
+
+      console.error(
+        "Listing API error:",
+        response.status,
+        errorText
+      );
+
+      throw new Error(
+        "Could not load the listing. Server response: " +
+        response.status
+      );
+    }
+
+    const listings = await response.json();
+
+    if (!Array.isArray(listings) || !listings.length) {
+
+      showError(
+        "This listing is unavailable, pending approval, or has been removed."
+      );
+
+      return;
+    }
+
+    displayListing(listings[0]);
+
+    // Reviews load separately. A review failure
+    // must not prevent listing details from appearing.
+    loadReviews();
+
+  } catch (error) {
+
+    console.error(
+      "Listing loading error:",
+      error
+    );
+
+    if (error.name === "AbortError") {
+
+      showError(
+        "The connection timed out while loading this listing. Please try again."
+      );
+
+    } else {
+
+      showError(
+        error.message ||
+        "Something went wrong while loading this listing."
+      );
+    }
+  }
+}
+
+/* =====================================
+   START APPLICATION
+===================================== */
+
+loadListing();
+
+</script>
 
 </body>
 </html>
