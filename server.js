@@ -358,6 +358,7 @@ app.patch(
 );
 
 // ACCOUNT MANAGEMENT
+
 // Get customer and seller accounts.
 app.get(
   "/api/admin/accounts",
@@ -365,7 +366,7 @@ app.get(
   async (req, res) => {
     try {
       const profiles = await supabaseAdminRequest(
-        "profiles?select=id,full_name,phone,account_type,created_at&order=created_at.desc&limit=500"
+        "profiles?select=id,full_name,phone,account_type,created_at&account_type=in.(customer,seller)&order=created_at.desc&limit=500"
       );
 
       const authUsers = [];
