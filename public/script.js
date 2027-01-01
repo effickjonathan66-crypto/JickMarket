@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const year = document.getElementById("year");
 
   let allListings = [];
+  let sellerRatings = {};
   let selectedCategory = "all";
 
   if (year) {
@@ -58,6 +59,33 @@ document.addEventListener("DOMContentLoaded", () => {
     if (value.includes("professional")) return "service-visual";
 
     return "property-visual";
+  }
+
+  function getSellerRating(sellerId) {
+    const rating = sellerRatings[sellerId];
+
+    if (!rating || rating.count === 0) {
+      return `
+        <p class="seller-card-rating">
+          ⭐ No reviews yet
+        </p>
+      `;
+    }
+
+    const average = rating.total / rating.count;
+    const rounded = Math.round(average);
+    const stars = "★".repeat(rounded) + "☆".repeat(5 - rounded);
+
+    return `
+      <p class="seller-card-rating"
+         style="margin:10px 0;color:#b8860b;font-weight:bold;">
+        ${stars}
+        ${average.toFixed(1)} / 5
+        <span style="color:#666;font-weight:normal;">
+          (${rating.count} ${rating.count === 1 ? "review" : "reviews"})
+        </span>
+      </p>
+    `;
   }
 
   function renderListings() {
@@ -116,6 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
              style="width:100%;height:100%;min-height:175px;object-fit:cover;">`
         : `<span class="visual-symbol">✦</span>`;
 
+      const sellerRating = getSellerRating(listing.seller_id);
+
       return `
         <article class="listing-card"
                  data-category="${category}">
@@ -129,6 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="listing-type">${category}</span>
 
             <h3>${title}</h3>
+
+            ${sellerRating}
 
             <p>${description}</p>
 
@@ -166,6 +198,52 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  async function loadSellerRatings() {
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/reviews?select=seller_id,rating`,
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          cache: "no-store"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not load seller ratings.");
+      }
+
+      const reviews = await response.json();
+
+      sellerRatings = {};
+
+      reviews.forEach(review => {
+        if (!review.seller_id) return;
+
+        const rating = Number(review.rating);
+
+        if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+          return;
+        }
+
+        if (!sellerRatings[review.seller_id]) {
+          sellerRatings[review.seller_id] = {
+            total: 0,
+            count: 0
+          };
+        }
+
+        sellerRatings[review.seller_id].total += rating;
+        sellerRatings[review.seller_id].count += 1;
+      });
+
+    } catch (error) {
+      console.error("JickMarket seller ratings error:", error);
+    }
+  }
+
   async function loadListings() {
     if (!listingGrid) return;
 
@@ -175,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/listings` +
-        "?select=id,title,category,description,price,price_type,location,image_urls,created_at" +
+        "?select=id,seller_id,title,category,description,price,price_type,location,image_urls,created_at" +
         "&status=eq.active" +
         "&order=created_at.desc" +
         "&limit=60",
@@ -193,6 +271,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       allListings = await response.json();
+
+      await loadSellerRatings();
 
       renderListings();
 
@@ -287,6 +367,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   });
 
-  // Load approved seller listings.
+  // Load approved listings and seller ratings.
   loadListings();
 });
