@@ -143,8 +143,103 @@
 
     .loading-message {
       text-align: center;
-      padding: 60px 15px;
+      padding: 40px 15px;
       color: #555;
+    }
+
+    .reviews-section {
+      margin-top: 35px;
+      padding: 25px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .reviews-section h2 {
+      color: #14243a;
+      margin-bottom: 12px;
+    }
+
+    .review-summary {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .review-form {
+      padding: 20px;
+      background: #f7f8fa;
+      border-radius: 10px;
+      margin-bottom: 25px;
+    }
+
+    .review-form label {
+      display: block;
+      font-weight: bold;
+      margin: 14px 0 7px;
+      color: #14243a;
+    }
+
+    .review-form select,
+    .review-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    .review-form textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .submit-review {
+      margin-top: 15px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 7px;
+      background: #14243a;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .submit-review:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .review-message {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .review-card {
+      padding: 18px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .review-card:last-child {
+      border-bottom: none;
+    }
+
+    .review-stars {
+      color: #d49b20;
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .review-text {
+      color: #444;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .review-date {
+      color: #777;
+      font-size: 13px;
     }
 
     @media (max-width: 750px) {
@@ -159,6 +254,10 @@
 
       .details-title {
         font-size: 24px;
+      }
+
+      .reviews-section {
+        padding: 16px;
       }
     }
   </style>
@@ -186,7 +285,68 @@
       Loading listing details...
     </div>
 
+    <section id="reviewsSection" class="reviews-section" hidden>
+      <h2>⭐ Customer Reviews</h2>
+
+      <p id="reviewSummary" class="review-summary">
+        Loading reviews...
+      </p>
+
+      <form id="reviewForm" class="review-form">
+
+        <h3>Write a Review</h3>
+
+        <p>
+          Share your experience with this seller.
+          You must be logged in to submit a review.
+        </p>
+
+        <label for="reviewRating">Your rating</label>
+
+        <select id="reviewRating" required>
+          <option value="">Choose a rating</option>
+          <option value="5">★★★★★ - Excellent</option>
+          <option value="4">★★★★ - Very good</option>
+          <option value="3">★★★ - Good</option>
+          <option value="2">★★ - Fair</option>
+          <option value="1">★ - Poor</option>
+        </select>
+
+        <label for="reviewText">Your review</label>
+
+        <textarea
+          id="reviewText"
+          minlength="5"
+          maxlength="2000"
+          placeholder="Describe your experience with this seller..."
+          required
+        ></textarea>
+
+        <button
+          type="submit"
+          id="submitReview"
+          class="submit-review"
+        >
+          Submit Review
+        </button>
+
+        <p
+          id="reviewMessage"
+          class="review-message"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <div id="reviewsList">
+        Loading customer reviews...
+      </div>
+
+    </section>
+
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     "use strict";
@@ -199,8 +359,31 @@
 
     const STORAGE_KEY = "jickmarket_favourites";
 
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
     const listingContent =
       document.getElementById("listingContent");
+
+    const reviewsSection =
+      document.getElementById("reviewsSection");
+
+    const reviewsList =
+      document.getElementById("reviewsList");
+
+    const reviewSummary =
+      document.getElementById("reviewSummary");
+
+    const reviewForm =
+      document.getElementById("reviewForm");
+
+    const reviewMessage =
+      document.getElementById("reviewMessage");
+
+    const submitReview =
+      document.getElementById("submitReview");
 
     const params = new URLSearchParams(
       window.location.search
@@ -455,8 +638,7 @@
         </div>
       `;
 
-      document.title =
-        listing.title + " | JickMarket";
+      document.title = listing.title + " | JickMarket";
 
       document
         .getElementById("favouriteButton")
@@ -469,7 +651,6 @@
       ).forEach(img => {
         img.addEventListener("click", () => {
           const index = Number(img.dataset.imageIndex);
-
           const main =
             document.getElementById("mainListingImage");
 
@@ -488,6 +669,178 @@
       });
     }
 
+    function renderReviews(reviews) {
+      if (!reviews.length) {
+        reviewSummary.textContent =
+          "No reviews yet. Be the first to review this seller.";
+
+        reviewsList.innerHTML =
+          "<p>No customer reviews have been submitted yet.</p>";
+
+        return;
+      }
+
+      const total = reviews.reduce(
+        (sum, review) => sum + Number(review.rating),
+        0
+      );
+
+      const average = total / reviews.length;
+
+      reviewSummary.textContent =
+        average.toFixed(1) + " out of 5 stars · " +
+        reviews.length + " review(s)";
+
+      reviewsList.innerHTML = reviews.map(review => {
+        const stars =
+          "★".repeat(Number(review.rating)) +
+          "☆".repeat(5 - Number(review.rating));
+
+        const date = new Date(
+          review.created_at
+        ).toLocaleDateString();
+
+        return `
+          <article class="review-card">
+
+            <div class="review-stars">
+              ${stars}
+            </div>
+
+            <p class="review-text">
+              ${escapeHTML(review.review_text)}
+            </p>
+
+            <p class="review-date">
+              Posted ${escapeHTML(date)}
+            </p>
+
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadReviews() {
+      if (!currentListing) return;
+
+      reviewsSection.hidden = false;
+
+      try {
+        const { data, error } = await supabase
+          .from("reviews")
+          .select("id,rating,review_text,created_at")
+          .eq("listing_id", currentListing.id)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        renderReviews(data || []);
+
+      } catch (error) {
+        console.error("Review loading error:", error);
+
+        reviewSummary.textContent =
+          "Reviews could not be loaded.";
+
+        reviewsList.textContent =
+          "Please refresh the page and try again.";
+      }
+    }
+
+    reviewForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!currentListing) return;
+
+      reviewMessage.textContent = "";
+      submitReview.disabled = true;
+      submitReview.textContent = "Submitting...";
+
+      try {
+        const {
+          data: { user },
+          error: userError
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          reviewMessage.textContent =
+            "Please log in to your JickMarket account before submitting a review.";
+
+          reviewMessage.innerHTML +=
+            ' <a href="account.html">Log in here</a>';
+
+          return;
+        }
+
+        if (user.id === currentListing.seller_id) {
+          reviewMessage.textContent =
+            "You cannot review your own listing.";
+          return;
+        }
+
+        const rating = Number(
+          document.getElementById("reviewRating").value
+        );
+
+        const reviewText =
+          document.getElementById("reviewText").value.trim();
+
+        if (
+          !Number.isInteger(rating) ||
+          rating < 1 ||
+          rating > 5
+        ) {
+          reviewMessage.textContent =
+            "Please select a valid star rating.";
+          return;
+        }
+
+        if (reviewText.length < 5 || reviewText.length > 2000) {
+          reviewMessage.textContent =
+            "Your review must contain between 5 and 2000 characters.";
+          return;
+        }
+
+        const { error } = await supabase
+          .from("reviews")
+          .insert({
+            listing_id: currentListing.id,
+            reviewer_id: user.id,
+            seller_id: currentListing.seller_id,
+            rating: rating,
+            review_text: reviewText
+          });
+
+        if (error) {
+          if (error.code === "23505") {
+            throw new Error(
+              "You have already reviewed this listing."
+            );
+          }
+
+          throw error;
+        }
+
+        reviewForm.reset();
+
+        reviewMessage.textContent =
+          "Thank you! Your review has been submitted.";
+
+        await loadReviews();
+
+      } catch (error) {
+        console.error("Review submission error:", error);
+
+        reviewMessage.textContent =
+          error.message ||
+          "Your review could not be submitted. Please try again.";
+
+      } finally {
+        submitReview.disabled = false;
+        submitReview.textContent = "Submit Review";
+      }
+    });
+
     async function loadListing() {
       if (!listingId) {
         showError("Listing ID is missing.");
@@ -498,7 +851,7 @@
         const url =
           SUPABASE_URL +
           "/rest/v1/listings" +
-          "?select=id,title,category,description,price,price_type,location,contact_phone,image_urls" +
+          "?select=id,seller_id,title,category,description,price,price_type,location,contact_phone,image_urls" +
           "&id=eq." + encodeURIComponent(listingId) +
           "&status=eq.active";
 
@@ -524,6 +877,7 @@
         }
 
         displayListing(listings[0]);
+        await loadReviews();
 
       } catch (error) {
         console.error(error);
