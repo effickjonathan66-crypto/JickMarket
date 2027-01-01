@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listing Details | JickMarket</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .details-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #b58b36;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 35px;
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .main-image {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #eee;
+    }
+
+    .thumbnail-gallery {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    .thumbnail-gallery img {
+      width: 75px;
+      height: 65px;
+      object-fit: cover;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .thumbnail-gallery img.active {
+      border-color: #b58b36;
+    }
+
+    .details-category {
+      color: #b58b36;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .details-title {
+      font-size: 30px;
+      margin: 12px 0;
+      color: #14243a;
+    }
+
+    .details-price {
+      font-size: 26px;
+      font-weight: bold;
+      color: #b58b36;
+      margin: 15px 0;
+    }
+
+    .details-location {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .details-description {
+      line-height: 1.8;
+      color: #444;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .contact-buttons a {
+      display: inline-block;
+      padding: 13px 20px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .call-button {
+      background: #14243a;
+      color: white;
+    }
+
+    .whatsapp-button {
+      background: #168b4b;
+      color: white;
+    }
+
+    .loading-message {
+      text-align: center;
+      padding: 60px 15px;
+      color: #555;
+    }
+
+    @media (max-width: 750px) {
+      .details-layout {
+        grid-template-columns: 1fr;
+        padding: 15px;
+      }
+
+      .main-image {
+        height: 280px;
+      }
+
+      .details-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo">JICKMARKET</a>
+    </div>
+  </header>
+
+  <main class="details-container">
+    <a href="index.html" class="back-link">← Back to Marketplace</a>
+
+    <div id="listingContent" class="loading-message">
+      Loading listing details...
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://svxghfkgmeynlhdltaxo.supabase.co";
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_J6KKenxJ5ixY753K1uwthg_yEF53sbV";
+
+    const listingContent = document.getElementById("listingContent");
+    const params = new URLSearchParams(window.location.search);
+    const listingId = params.get("id");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function formatPrice(price, priceType) {
+      if (price === null || price === undefined || price === "") {
+        return "Contact seller for price";
+      }
+
+      const amount = Number(price);
+      if (!Number.isFinite(amount)) return "Contact seller for price";
+
+      const formatted = "GH₵ " + amount.toLocaleString("en-GH");
+
+      return priceType === "negotiable"
+        ? formatted + " (Negotiable)"
+        : formatted;
+    }
+
+    function showError(message) {
+      listingContent.innerHTML = `
+        <div class="loading-message">
+          ${escapeHTML(message)}
+          <p><a href="index.html">Return to marketplace</a></p>
+        </div>
+      `;
+    }
+
+    function changeMainImage(element, imageURL) {
+      const main = document.getElementById("mainListingImage");
+
+      if (main) main.src = imageURL;
+
+      document.querySelectorAll(".thumbnail-gallery img")
+        .forEach(img => img.classList.remove("active"));
+
+      element.classList.add("active");
+    }
+
+    function displayListing(listing) {
+      const images = Array.isArray(listing.image_urls)
+        ? listing.image_urls.filter(url =>
+            typeof url === "string" && url.startsWith("https://")
+          )
+        : [];
+
+      if (
+        listing.image_url &&
+        listing.image_url.startsWith("https://") &&
+        !images.includes(listing.image_url)
+      ) {
+        images.unshift(listing.image_url);
+      }
+
+      const mainImage = images.length
+        ? `<img id="mainListingImage"
+             class="main-image"
+             src="${escapeHTML(images[0])}"
+             alt="${escapeHTML(listing.title)}">`
+        : `<div class="main-image"
+             style="display:grid;place-items:center">
+             No image available
+           </div>`;
+
+      const thumbnails = images.map((url, index) => `
+        <img
+          src="${escapeHTML(url)}"
+          alt="Listing photo ${index + 1}"
+          class="${index === 0 ? "active" : ""}"
+          data-image="${escapeHTML(url)}"
+        >
+      `).join("");
+
+      const phone = String(listing.contact_phone || "")
+        .replace(/[^\d+]/g, "");
+
+      let whatsapp = phone.replace(/\D/g, "");
+      if (whatsapp.startsWith("0")) {
+        whatsapp = "233" + whatsapp.substring(1);
+      }
+
+      const contact = phone ? `
+        <div class="contact-buttons">
+          <a class="call-button" href="tel:${escapeHTML(phone)}">
+            Call Seller
+          </a>
+          <a class="whatsapp-button"
+             href="https://wa.me/${escapeHTML(whatsapp)}"
+             target="_blank"
+             rel="noopener noreferrer">
+            WhatsApp Seller
+          </a>
+        </div>
+      ` : "<p>Seller contact details are unavailable.</p>";
+
+      listingContent.className = "";
+
+      listingContent.innerHTML = `
+        <div class="details-layout">
+          <div>
+            ${mainImage}
+            <div class="thumbnail-gallery">${thumbnails}</div>
+          </div>
+
+          <div>
+            <span class="details-category">
+              ${escapeHTML(listing.category)}
+            </span>
+
+            <h1 class="details-title">
+              ${escapeHTML(listing.title)}
+            </h1>
+
+            <div class="details-price">
+              ${escapeHTML(formatPrice(listing.price, listing.price_type))}
+            </div>
+
+            <p class="details-location">
+              📍 ${escapeHTML(listing.location || "Location not provided")}
+            </p>
+
+            <h3>Description</h3>
+
+            <p class="details-description">
+              ${escapeHTML(listing.description || "No description provided.")}
+            </p>
+
+            ${contact}
+          </div>
+        </div>
+      `;
+
+      document.title = listing.title + " | JickMarket";
+
+      document.querySelectorAll(".thumbnail-gallery img")
+        .forEach(img => {
+          img.addEventListener("click", () => {
+            changeMainImage(img, img.dataset.image);
+          });
+        });
+    }
+
+    async function loadListing() {
+      if (!listingId) {
+        showError("Listing ID is missing.");
+        return;
+      }
+
+      try {
+        const url = SUPABASE_URL +
+          "/rest/v1/listings?select=id,title,category,description,price,price_type,location,contact_phone,image_url,image_urls,created_at" +
+          "&id=eq." + encodeURIComponent(listingId) +
+          "&status=eq.active";
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load listing.");
+        }
+
+        const listings = await response.json();
+
+        if (!listings.length) {
+          showError("This listing is unavailable or has been removed.");
+          return;
+        }
+
+        displayListing(listings[0]);
+
+      } catch (error) {
+        console.error(error);
+        showError("Something went wrong while loading this listing. Please try again.");
+      }
+    }
+
+    loadListing();
+  </script>
+</body>
+</html>
