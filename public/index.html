@@ -10,887 +10,271 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-:root {
-  --bg: #080d16;
-  --surface: #111a28;
-  --surface2: #172234;
-  --gold: #e7b957;
-  --text: #f5f7fb;
-  --muted: #9ba8ba;
-  --border: rgba(255,255,255,.09);
-}
-
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: var(--bg) !important;
-  color: var(--text) !important;
-  font-family: Arial, Helvetica, sans-serif;
-  padding-bottom: 82px !important;
-}
-
-a { color: inherit; text-decoration: none; }
-
-.container {
-  width: min(1180px, 94%);
-  margin: auto;
-}
-
-/* HEADER */
-
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: rgba(8,13,22,.96) !important;
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(15px);
-}
-
-.header-inner {
-  min-height: 65px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.logo {
-  color: white !important;
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.logo span { color: var(--gold); }
-
-.logo small {
-  display: block;
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  margin-top: 3px;
-}
-
-#mainNav, .header-actions { display: none; }
-
-.menu-toggle {
-  background: var(--surface2);
-  color: white;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 9px 12px;
-  font-size: 20px;
-}
-
-/* HERO */
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  min-height: 340px;
-  padding: 35px 0 25px;
-  background:
-    radial-gradient(circle at 85% 20%, rgba(220,166,66,.25), transparent 35%),
-    linear-gradient(130deg,#17263c,#101827 55%,#342718);
-}
-
-.hero::before {
-  content: "✦";
-  position: absolute;
-  right: 5%;
-  top: 20px;
-  color: rgba(255,255,255,.07);
-  font-size: 190px;
-  pointer-events: none;
-}
-
-.hero-overlay { display: none; }
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-badge, .eyebrow {
-  color: var(--gold);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.hero h1 {
-  color: white !important;
-  font-size: clamp(31px,7vw,52px);
-  line-height: 1.1;
-  margin: 17px 0 12px;
-  max-width: 650px;
-}
-
-.hero h1 span { color: var(--gold); }
-
-.hero p {
-  color: #c2ccda !important;
-  max-width: 520px;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.search-box {
-  margin-top: 23px;
-  display: flex;
-  align-items: center;
-  background: white;
-  padding: 5px;
-  border-radius: 12px;
-  max-width: 620px;
-  gap: 7px;
-}
-
-.search-icon {
-  color: #687386;
-  font-size: 24px;
-  padding-left: 9px;
-}
-
-.search-box input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  padding: 12px 5px;
-  color: #172033;
-  background: white;
-  font-size: 13px;
-}
-
-.search-box button {
-  border: 0;
-  border-radius: 9px;
-  background: #b98732;
-  color: white;
-  font-weight: 800;
-  padding: 12px 17px;
-}
-
-.popular-searches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 15px;
-  font-size: 11px;
-  color: #c3cbd7;
-}
-
-.popular-searches a { color: var(--gold); }
-
-.hero-bottom {
-  display: none;
-}
-
-/* CATEGORY STRIP */
-
-.section { padding: 27px 0; }
-
-.section-heading {
-  margin-bottom: 17px;
-}
-
-.section-heading h2,
-.professional-layout h2,
-.sell-content h2 {
-  color: white !important;
-  font-size: 22px;
-  margin: 7px 0;
-}
-
-.section-heading p {
-  color: var(--muted) !important;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.category-grid {
-  display: flex !important;
-  overflow-x: auto;
-  gap: 10px;
-  padding: 5px 1px 13px;
-  scrollbar-width: none;
-}
-
-.category-grid::-webkit-scrollbar { display: none; }
-
-.category-card {
-  flex: 0 0 105px;
-  min-height: 94px;
-  border: 1px solid var(--border) !important;
-  border-radius: 12px !important;
-  background: var(--surface) !important;
-  color: white !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 5px;
-  cursor: pointer;
-}
-
-.category-card.active {
-  border-color: var(--gold) !important;
-  background: #302719 !important;
-}
-
-.category-icon {
-  color: var(--gold);
-  font-size: 23px;
-}
-
-.category-card strong {
-  font-size: 10px;
-  text-align: center;
-}
-
-.category-card small {
-  color: var(--muted);
-  font-size: 9px;
-  text-align: center;
-}
-
-/* MARKETPLACE LISTINGS */
-
-.featured {
-  padding-top: 15px;
-}
-
-.featured-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.featured-label {
-  color: #83e3a7;
-  font-size: 9px;
-  font-weight: 800;
-  border: 1px solid rgba(131,227,167,.3);
-  padding: 7px 9px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-
-.listing-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 11px;
-}
-
-.listing-grid > * {
-  min-width: 0;
-  background: var(--surface) !important;
-  color: white !important;
-  border: 1px solid var(--border);
-  border-radius: 12px !important;
-  overflow: hidden;
-}
-
-.listing-grid img {
-  width: 100%;
-  height: 135px;
-  object-fit: cover;
-  display: block;
-}
-
-.listing-grid h3,
-.listing-grid h4 {
-  color: white !important;
-  font-size: 12px;
-}
-
-.listing-grid p {
-  color: var(--muted) !important;
-  font-size: 11px;
-}
-
-.listing-grid a {
-  color: var(--gold);
-}
-
-#noResults {
-  color: var(--muted);
-  padding: 25px 0;
-  text-align: center;
-}
-
-/* PROFESSIONALS */
-
-.professional-section {
-  background: #0e1623;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.professional-layout h2 { line-height: 1.3; }
-
-.professional-layout p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.primary-button, .sell-button {
-  display: inline-block;
-  background: var(--gold);
-  color: #17130b !important;
-  font-weight: 800;
-  font-size: 12px;
-  padding: 13px 17px;
-  border-radius: 9px;
-  margin-top: 10px;
-}
-
-.professional-list {
-  margin-top: 22px;
-  display: grid;
-  gap: 9px;
-}
-
-.professional-list > div {
-  display: grid;
-  grid-template-columns: 32px 1fr;
-  gap: 2px 10px;
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.professional-list span {
-  grid-row: span 2;
-  color: var(--gold);
-  font-weight: 800;
-}
-
-.professional-list strong { font-size: 12px; }
-
-.professional-list small {
-  color: var(--muted);
-  font-size: 10px;
-}
-
-/* SELL BANNER */
-
-.sell-section {
-  background: linear-gradient(120deg,#332817,#171b25);
-  text-align: center;
-  padding: 38px 0;
-}
-
-.sell-content h2 { font-size: 26px; }
-
-.sell-content p {
-  color: #d0d5dd;
-  line-height: 1.6;
-  font-size: 13px;
-  max-width: 540px;
-  margin: auto;
-}
-
-.sell-button { margin-top: 18px; }
-
-/* HOW IT WORKS */
-
-.steps-grid {
-  display: grid;
-  gap: 10px;
-}
-
-.step-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 17px;
-}
-
-.step-number {
-  color: var(--gold);
-  font-weight: 900;
-  font-size: 12px;
-}
-
-.step-card h3 {
-  color: white;
-  font-size: 15px;
-}
-
-.step-card p {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* SAFETY */
-
-.safety-section {
-  background: #172719;
-  border-top: 1px solid rgba(130,210,140,.2);
-  padding: 20px 0;
-}
-
-.safety-inner {
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-}
-
-.safety-icon {
-  background: #a8d69b;
-  color: #142215;
-  border-radius: 50%;
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
-  font-weight: 900;
-  flex-shrink: 0;
-}
-
-.safety-inner h3 {
-  margin: 2px 0 6px;
-  color: white;
-  font-size: 14px;
-}
-
-.safety-inner p {
-  color: #c1d0c0;
-  font-size: 11px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* FOOTER */
-
-.footer {
-  background: #060a11;
-  border-top: 1px solid var(--border);
-  padding: 28px 0 15px;
-}
-
-.footer-main {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-
-.footer-logo { font-size: 18px; }
-
-.footer-main p {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.footer-column {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.footer-column h4 {
-  color: white;
-  font-size: 12px;
-  margin: 0 0 4px;
-}
-
-.footer-column a {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--border);
-  margin-top: 25px;
-  padding-top: 13px;
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-/* BOTTOM NAVIGATION */
-
-.bottom-navigation {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  min-height: 68px;
-  background: rgba(12,19,30,.98);
-  border-top: 1px solid rgba(255,255,255,.12);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  z-index: 9999;
-  padding: 7px 5px;
-  padding-bottom: max(7px,env(safe-area-inset-bottom));
-  box-shadow: 0 -5px 20px rgba(0,0,0,.35);
-  backdrop-filter: blur(15px);
-}
-
-.bottom-navigation a {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: #8995a8;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.bottom-navigation a.active { color: var(--gold); }
-
-.nav-icon {
-  font-size: 21px;
-  line-height: 1.2;
-}
-
-.bottom-navigation a.sell-nav .nav-icon {
-  background: var(--gold);
-  color: #17130b;
-  width: 37px;
-  height: 37px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25px;
-  margin-top: -17px;
-  box-shadow: 0 3px 12px rgba(231,185,87,.3);
-}
-
-/* DESKTOP */
-
-@media(min-width: 800px) {
-  #mainNav {
-    display: flex;
-    gap: 20px;
-  }
-
-  #mainNav a {
-    color: #c2ccda;
-    font-size: 12px;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-
-  .login-link {
-    color: white;
-    font-size: 12px;
-  }
-
-  .header-button {
-    background: var(--gold);
-    color: #17130b;
-    padding: 11px 14px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .menu-toggle { display: none; }
-
-  .hero { min-height: 410px; padding-top: 65px; }
-
-  .hero-bottom {
-    display: block;
-    position: relative;
-    margin-top: 35px;
-  }
-
-  .hero-stats {
-    display: flex;
-    gap: 55px;
-  }
-
-  .hero-stats div {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .hero-stats strong {
-    color: white;
-    font-size: 17px;
-  }
-
-  .hero-stats span {
-    color: #aeb9c8;
-    font-size: 10px;
-  }
-
-  .category-grid { flex-wrap: wrap; }
-
-  .category-card { flex: 1 0 130px; }
-
-  .listing-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
-
-  .listing-grid img { height: 175px; }
-
-  .professional-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 50px;
-    align-items: center;
-  }
-
-  .professional-list { margin-top: 0; }
-
-  .steps-grid { grid-template-columns: repeat(3,1fr); }
-
-  .footer-main { grid-template-columns: 2fr 1fr 1fr 1fr; }
-
-  .bottom-navigation {
-    max-width: 520px;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 1px solid var(--border);
-    border-radius: 16px 16px 0 0;
-  }
+:root{--bg:#080d16;--surface:#111a28;--surface2:#192538;--gold:#e7b957;--text:#f5f7fb;--muted:#9ba8ba;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:145px}
+body{margin:0;background:var(--bg)!important;color:var(--text)!important;font-family:Arial,Helvetica,sans-serif;padding-bottom:85px!important}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+.container{width:min(1180px,94%);margin:auto}
+.top-header{position:sticky;top:0;z-index:1000;background:rgba(8,13,22,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(16px)}
+.brand-row{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:20px;font-weight:900;letter-spacing:1px;color:white!important}
+.logo span{color:var(--gold)}
+.logo small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.header-actions{display:flex;align-items:center;gap:14px}
+.header-actions a{font-size:11px;color:var(--gold);font-weight:800}
+.search-area{padding:4px 0 12px}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:4px 5px 4px 12px;min-height:46px}
+.search-icon{font-size:22px;color:#5d6878}
+.search-box input{flex:1;min-width:0;border:0;outline:0;color:#152033;background:#fff;font-size:13px;padding:9px 2px}
+.search-box button{border:0;border-radius:8px;background:var(--gold);color:#17130b;padding:11px 15px;font-size:11px;font-weight:900}
+.category-tabs{display:flex;gap:17px;overflow-x:auto;scrollbar-width:none;padding:0 0 11px;white-space:nowrap}
+.category-tabs::-webkit-scrollbar{display:none}
+.category-tabs button{border:0;background:transparent;color:#aeb9c8;font-size:11px;font-weight:700;padding:5px 0;cursor:pointer;position:relative}
+.category-tabs button.active{color:var(--gold)}
+.category-tabs button.active:after{content:"";position:absolute;bottom:-5px;left:0;right:0;height:2px;background:var(--gold);border-radius:3px}
+main{padding-top:13px}
+.featured-banner{position:relative;min-height:250px;border-radius:14px;overflow:hidden;background:linear-gradient(110deg,#182b42,#18202b 60%,#46331b);display:flex;align-items:flex-end;margin-bottom:17px;border:1px solid var(--border);isolation:isolate}
+.featured-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,8,15,.94),rgba(3,8,15,.58) 55%,rgba(3,8,15,.08));z-index:-1}
+.featured-banner.has-image{background-size:cover;background-position:center}
+.featured-banner.has-image:before{background:linear-gradient(90deg,rgba(3,8,15,.94),rgba(3,8,15,.62) 58%,rgba(3,8,15,.12))}
+.banner-content{padding:22px 19px;max-width:560px}
+.banner-label{display:inline-block;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:1.5px;margin-bottom:8px}
+.banner-content h1{font-size:25px;line-height:1.17;margin:0 0 9px;color:#fff!important}
+.banner-content p{font-size:11px;line-height:1.6;color:#d0d7e1!important;margin:0 0 13px;max-width:430px}
+.banner-button{display:inline-block;background:var(--gold);color:#17130b!important;border-radius:7px;padding:10px 14px;font-size:10px;font-weight:900}
+.banner-dots{position:absolute;right:15px;bottom:16px;color:#fff;font-size:10px;letter-spacing:3px}
+.promo-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(100deg,#302719,#182538);border:1px solid rgba(231,185,87,.2);border-radius:11px;padding:14px 15px;margin-bottom:19px}
+.promo-banner strong{display:block;font-size:12px;color:#fff}
+.promo-banner p{margin:4px 0 0;font-size:10px;color:#bdc7d5;line-height:1.5}
+.promo-banner a{flex-shrink:0;background:var(--gold);color:#17130b;padding:9px 11px;border-radius:7px;font-size:10px;font-weight:900}
+.section{margin:24px 0}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.section-heading h2{font-size:16px;margin:0;color:#fff!important}
+.section-heading p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.section-heading a{color:var(--gold);font-size:10px;font-weight:800;white-space:nowrap}
+.row-track{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 12px;scroll-snap-type:x mandatory}
+.row-track::-webkit-scrollbar{display:none}
+.listing-card{flex:0 0 145px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;scroll-snap-align:start}
+.listing-image{height:125px;position:relative;background:linear-gradient(135deg,#263b52,#49351c);overflow:hidden}
+.listing-image img{width:100%;height:100%;object-fit:cover;display:block}
+.listing-image .image-placeholder{height:100%;display:grid;place-items:center;color:rgba(255,255,255,.7);font-size:38px}
+.listing-tag{position:absolute;top:7px;left:7px;background:rgba(5,10,18,.78);color:var(--gold);border-radius:4px;padding:4px 6px;font-size:8px;font-weight:900;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.listing-info{padding:9px}
+.listing-info h3{font-size:11px;line-height:1.4;margin:0 0 6px;color:#fff!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:31px}
+.listing-price{font-size:11px;font-weight:900;color:var(--gold);margin:0 0 5px}
+.listing-location{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 7px}
+.listing-rating{font-size:9px;color:#e7b957;margin:0 0 6px}
+.verified-mini{font-size:9px;color:#69b5ff;margin:0 0 6px;font-weight:800}
+.view-link{display:block;text-align:center;background:#24364d;color:#fff!important;border-radius:6px;padding:8px 5px;font-size:9px;font-weight:800}
+.no-row-items{color:var(--muted);font-size:11px;padding:12px 0}
+.category-shortcuts{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.category-shortcuts::-webkit-scrollbar{display:none}
+.shortcut{flex:0 0 92px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:12px 7px;text-align:center;color:#fff!important}
+.shortcut span{display:block;font-size:23px;color:var(--gold);margin-bottom:6px}
+.shortcut strong{font-size:9px}
+.sell-promo{margin:25px 0;background:linear-gradient(110deg,#342817,#172437);border:1px solid rgba(231,185,87,.18);border-radius:13px;padding:22px 17px;text-align:center}
+.sell-promo h2{font-size:19px;margin:0 0 8px;color:#fff!important}
+.sell-promo p{font-size:11px;color:#c4cedb;line-height:1.6;margin:0 auto 13px;max-width:450px}
+.sell-promo a{display:inline-block;background:var(--gold);color:#17130b;padding:10px 15px;border-radius:7px;font-size:10px;font-weight:900}
+.safety-note{margin:25px 0;background:#142319;border:1px solid rgba(130,210,140,.18);border-radius:10px;padding:13px;display:flex;gap:10px}
+.safety-note span{color:#a8d69b;font-size:18px}
+.safety-note strong{font-size:11px}
+.safety-note p{font-size:10px;line-height:1.6;color:#c1d0c0;margin:4px 0 0}
+#searchResults{display:none}
+#searchResults.show{display:block}
+#emptyMessage{display:none;text-align:center;color:var(--muted);font-size:11px;padding:22px 8px}
+.footer{border-top:1px solid var(--border);padding:20px 0 15px;background:#060a11}
+.footer-inner{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+.footer p{font-size:9px;color:var(--muted);margin:5px 0}
+.footer-links{display:flex;gap:13px;flex-wrap:wrap}
+.footer-links a{font-size:9px;color:#bdc7d5}
+.bottom-navigation{position:fixed;bottom:0;left:0;width:100%;min-height:68px;background:rgba(12,19,30,.98);border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-around;align-items:center;z-index:9999;padding:7px 5px;padding-bottom:max(7px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px rgba(0,0,0,.35);backdrop-filter:blur(15px)}
+.bottom-navigation a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8995a8;font-size:10px;font-weight:600}
+.bottom-navigation a.active{color:var(--gold)}
+.nav-icon{font-size:21px;line-height:1.2}
+.bottom-navigation a.sell-nav .nav-icon{background:var(--gold);color:#17130b;width:37px;height:37px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;margin-top:-17px}
+@media(min-width:760px){
+ .brand-row{height:66px}
+ .search-area{max-width:720px;padding:0 0 12px}
+ .header-inner{display:flex;align-items:center;gap:25px}
+ .top-header .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
+ .search-area{flex:1}
+ .category-tabs{gap:25px}
+ .featured-banner{min-height:350px}
+ .banner-content{padding:35px}
+ .banner-content h1{font-size:36px}
+ .listing-card{flex-basis:190px}
+ .listing-image{height:155px}
+ .section-heading h2{font-size:19px}
+ .bottom-navigation{max-width:520px;left:50%;transform:translateX(-50%);border:1px solid var(--border);border-radius:16px 16px 0 0}
 }
 </style>
 </head>
 
 <body>
 
-<header class="header">
-  <div class="container header-inner">
-    <a href="#home" class="logo">JICK<span>MARKET</span><small>GHANA'S MARKETPLACE</small></a>
-
-    <button class="menu-toggle" id="menuBtn" aria-label="Toggle menu">☰</button>
-
-    <nav id="mainNav">
-      <a href="#categories">Categories</a>
-      <a href="#featured">Marketplace</a>
-      <a href="#professionals">Professionals</a>
-      <a href="#how">How it works</a>
-    </nav>
-
-    <div class="header-actions">
-      <a href="account.html" class="login-link">Sign in</a>
-      <a href="account.html" class="header-button">＋ Sell on JickMarket</a>
+<header class="top-header">
+  <div class="container">
+    <div class="brand-row">
+      <a href="/" class="logo">JICK<span>MARKET</span><small>GHANA'S MARKETPLACE</small></a>
+      <div class="header-actions">
+        <a href="account.html">Sign in</a>
+        <a href="seller-dashboard.html">＋ Sell</a>
+      </div>
     </div>
+
+    <div class="search-area">
+      <form class="search-box" id="searchForm">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search cars, houses, gold, phones..." aria-label="Search marketplace">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+
+    <nav class="category-tabs" id="categoryTabs" aria-label="Marketplace categories">
+      <button class="active" data-category="all">For You</button>
+      <button data-category="Gold & Jewellery">Gold</button>
+      <button data-category="Real Estate">Real Estate</button>
+      <button data-category="Vehicles">Vehicles</button>
+      <button data-category="Electronics">Electronics</button>
+      <button data-category="Fashion">Fashion</button>
+      <button data-category="Agriculture">Agriculture</button>
+      <button data-category="Business">Business</button>
+      <button data-category="Professionals">Services</button>
+      <button data-category="Events">Events</button>
+      <button data-category="Other Services">Other</button>
+    </nav>
   </div>
 </header>
 
-<main>
+<main class="container">
 
-<section class="hero" id="home">
-  <div class="hero-overlay"></div>
-
-  <div class="container hero-content">
-    <div class="hero-badge">✦ GHANA'S ALL-IN-ONE MARKETPLACE</div>
-
-    <h1>Discover amazing deals.<br><span>Buy. Sell. Connect.</span></h1>
-
-    <p>Explore products, properties, vehicles, businesses and trusted professionals from across Ghana.</p>
-
-    <form class="search-box" id="searchForm">
-      <span class="search-icon">⌕</span>
-      <input type="search" id="searchInput" placeholder="Search cars, houses, gold, phones..." aria-label="Search listings">
-      <button type="submit">Search</button>
-    </form>
-
-    <div class="popular-searches">
-      <span>Popular:</span>
-      <a href="#featured" data-search="Cars">Cars</a>
-      <a href="#featured" data-search="Houses">Houses</a>
-      <a href="#featured" data-search="Gold">Gold</a>
-      <a href="#featured" data-search="Electronics">Electronics</a>
+  <section class="featured-banner" id="featuredBanner">
+    <div class="banner-content">
+      <span class="banner-label" id="bannerLabel">JICKMARKET FEATURED</span>
+      <h1 id="bannerTitle">Discover something great in Ghana.</h1>
+      <p id="bannerDescription">Explore products, properties, vehicles and services from sellers across Ghana.</p>
+      <a href="#latest" class="banner-button" id="bannerButton">Explore marketplace →</a>
     </div>
-  </div>
+    <span class="banner-dots">● ○ ○</span>
+  </section>
 
-  <div class="hero-bottom">
-    <div class="container hero-stats">
-      <div><strong>10+</strong><span>Marketplace categories</span></div>
-      <div><strong>All Ghana</strong><span>Nationwide discovery</span></div>
-      <div><strong>One place</strong><span>Buy, sell and connect</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="categories section" id="categories">
-  <div class="container">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">EXPLORE</span>
-        <h2>Browse Categories</h2>
-        <p>Find exactly what you are looking for.</p>
-      </div>
-    </div>
-
-    <div class="category-grid">
-      <button class="category-card active" data-category="all"><span class="category-icon">✦</span><strong>Everything</strong><small>Explore all</small></button>
-      <button class="category-card" data-category="Gold & Jewellery"><span class="category-icon">◇</span><strong>Gold & Jewellery</strong><small>Precious finds</small></button>
-      <button class="category-card" data-category="Real Estate"><span class="category-icon">⌂</span><strong>Real Estate</strong><small>Homes and land</small></button>
-      <button class="category-card" data-category="Vehicles"><span class="category-icon">▰</span><strong>Vehicles</strong><small>Cars and more</small></button>
-      <button class="category-card" data-category="Electronics"><span class="category-icon">▣</span><strong>Electronics</strong><small>Phones and tech</small></button>
-      <button class="category-card" data-category="Fashion"><span class="category-icon">◇</span><strong>Fashion</strong><small>Style and clothing</small></button>
-      <button class="category-card" data-category="Agriculture"><span class="category-icon">♧</span><strong>Agriculture</strong><small>Farm products</small></button>
-      <button class="category-card" data-category="Business"><span class="category-icon">▤</span><strong>Businesses</strong><small>Opportunities</small></button>
-      <button class="category-card" data-category="Professionals"><span class="category-icon">⚒</span><strong>Professionals</strong><small>Skilled experts</small></button>
-      <button class="category-card" data-category="Events"><span class="category-icon">✧</span><strong>Events</strong><small>Events and services</small></button>
-      <button class="category-card" data-category="Other Services"><span class="category-icon">＋</span><strong>Other Services</strong><small>More opportunities</small></button>
-    </div>
-  </div>
-</section>
-
-<section class="featured section" id="featured">
-  <div class="container">
-    <div class="section-heading featured-heading">
-      <div>
-        <span class="eyebrow">DISCOVER SOMETHING GREAT</span>
-        <h2>Latest Listings</h2>
-        <p>Explore approved products, properties and services.</p>
-      </div>
-      <span class="featured-label">● LIVE</span>
-    </div>
-
-    <div class="listing-grid" id="listingGrid">
-      <!-- Live approved listings are loaded by script.js -->
-    </div>
-
-    <p id="noResults" hidden>No matching listings found. Try another search.</p>
-  </div>
-</section>
-
-<section class="professional-section section" id="professionals">
-  <div class="container professional-layout">
+  <section class="promo-banner">
     <div>
-      <span class="eyebrow">FIND EXPERTS</span>
-      <h2>Find the right professional for the job.</h2>
-      <p>Connect with skilled plumbers, electricians, mechanics, carpenters, painters, cleaners, photographers, tutors and other service providers.</p>
-      <a href="account.html" class="primary-button">List your services →</a>
+      <strong>Have something to sell?</strong>
+      <p>Reach buyers across Ghana. Create your seller account and publish a listing.</p>
     </div>
+    <a href="seller-dashboard.html">Start selling</a>
+  </section>
 
-    <div class="professional-list">
-      <div><span>01</span><strong>Plumbers</strong><small>Repairs and installations</small></div>
-      <div><span>02</span><strong>Electricians</strong><small>Electrical services</small></div>
-      <div><span>03</span><strong>Mechanics</strong><small>Vehicle maintenance</small></div>
-      <div><span>04</span><strong>Carpenters</strong><small>Woodwork and furniture</small></div>
-      <div><span>05</span><strong>Photographers</strong><small>Photography and events</small></div>
-    </div>
-  </div>
-</section>
-
-<section class="sell-section section" id="sell">
-  <div class="container sell-content">
-    <span class="eyebrow">GROW WITH JICKMARKET</span>
-    <h2>Have something to sell?</h2>
-    <p>Bring your products, properties, businesses or professional services to a marketplace built to connect Ghana.</p>
-    <a href="account.html" class="sell-button">Start selling with JickMarket →</a>
-  </div>
-</section>
-
-<section class="how-section section" id="how">
-  <div class="container">
+  <section class="section" id="categoryShortcuts">
     <div class="section-heading">
-      <div>
-        <span class="eyebrow">SIMPLE. DIRECT. CONVENIENT.</span>
-        <h2>How JickMarket works</h2>
-        <p>Three simple steps to connect with opportunities.</p>
-      </div>
+      <div><h2>Explore Categories</h2><p>Find what you are looking for.</p></div>
     </div>
+    <div class="category-shortcuts">
+      <a class="shortcut" href="#latest" data-shortcut="Gold & Jewellery"><span>◇</span><strong>Gold</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Real Estate"><span>⌂</span><strong>Properties</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Vehicles"><span>▰</span><strong>Vehicles</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Electronics"><span>▣</span><strong>Electronics</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Fashion"><span>◇</span><strong>Fashion</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Agriculture"><span>♧</span><strong>Farming</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Business"><span>▤</span><strong>Business</strong></a>
+      <a class="shortcut" href="#latest" data-shortcut="Professionals"><span>⚒</span><strong>Services</strong></a>
+    </div>
+  </section>
 
-    <div class="steps-grid">
-      <div class="step-card"><span class="step-number">01</span><h3>Discover</h3><p>Explore products, properties, businesses and services.</p></div>
-      <div class="step-card"><span class="step-number">02</span><h3>Connect</h3><p>Contact sellers and discuss the details of an offer.</p></div>
-      <div class="step-card"><span class="step-number">03</span><h3>Make your deal</h3><p>Agree on the terms and use safe payment practices.</p></div>
+  <section id="searchResults">
+    <div class="section-heading">
+      <div><h2>Search Results</h2><p id="searchResultText">Matching listings</p></div>
+      <a href="#" id="clearSearch">Clear ×</a>
     </div>
-  </div>
-</section>
+    <div class="row-track" id="searchGrid"></div>
+    <div id="emptyMessage">No matching listings found. Try another search.</div>
+  </section>
 
-<section class="safety-section">
-  <div class="container safety-inner">
-    <span class="safety-icon">!</span>
-    <div>
-      <h3>Trade with care</h3>
-      <p>Verify sellers and documents, inspect goods and properties, and confirm payment details before sending money. JickMarket does not currently hold buyer payments.</p>
+  <section class="section" id="latest">
+    <div class="section-heading">
+      <div><h2>Latest Listings</h2><p>Recently added to JickMarket.</p></div>
+      <a href="#latest" data-show-all>View all →</a>
     </div>
-  </div>
-</section>
+    <div class="row-track" id="latestRow"><p class="no-row-items">Loading listings...</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><h2>Gold & Jewellery</h2><p>Discover precious finds.</p></div>
+      <a href="#latest" data-filter-link="Gold & Jewellery">See all →</a>
+    </div>
+    <div class="row-track" id="goldRow"><p class="no-row-items">Loading...</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><h2>Real Estate</h2><p>Homes, land and property opportunities.</p></div>
+      <a href="#latest" data-filter-link="Real Estate">See all →</a>
+    </div>
+    <div class="row-track" id="propertyRow"><p class="no-row-items">Loading...</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><h2>Vehicles</h2><p>Cars and other vehicles.</p></div>
+      <a href="#latest" data-filter-link="Vehicles">See all →</a>
+    </div>
+    <div class="row-track" id="vehicleRow"><p class="no-row-items">Loading...</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><h2>Electronics & Fashion</h2><p>Everyday essentials and more.</p></div>
+      <a href="#latest" data-filter-link="Electronics">See all →</a>
+    </div>
+    <div class="row-track" id="electronicsRow"><p class="no-row-items">Loading...</p></div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><h2>Businesses & Services</h2><p>Discover businesses and skilled professionals.</p></div>
+      <a href="#latest" data-filter-link="Professionals">See all →</a>
+    </div>
+    <div class="row-track" id="servicesRow"><p class="no-row-items">Loading...</p></div>
+  </section>
+
+  <section class="sell-promo">
+    <h2>Grow your business with JickMarket</h2>
+    <p>Showcase your products, property, vehicles, business or professional services to people across Ghana.</p>
+    <a href="seller-dashboard.html">Create a listing →</a>
+  </section>
+
+  <section class="safety-note">
+    <span>✓</span>
+    <div><strong>Trade safely on JickMarket</strong><p>Verify sellers and documents, inspect goods and properties, and confirm payment details before sending money. JickMarket does not currently hold buyer payments.</p></div>
+  </section>
 
 </main>
 
 <footer class="footer">
-  <div class="container footer-main">
-    <div>
-      <a href="#home" class="logo footer-logo">JICK<span>MARKET</span><small>GHANA'S MARKETPLACE</small></a>
-      <p>Discover. Connect. Trade.</p>
+  <div class="container footer-inner">
+    <div><a href="/" class="logo">JICK<span>MARKET</span></a><p>Discover. Connect. Trade.</p><p>© <span id="year"></span> JickMarket Ghana.</p></div>
+    <div class="footer-links">
+      <a href="account.html">Account</a>
+      <a href="seller-dashboard.html">Sell</a>
+      <a href="notifications.html">Alerts</a>
+      <a href="favourites.html">Favourites</a>
     </div>
-
-    <div class="footer-column">
-      <h4>Marketplace</h4>
-      <a href="#categories">Categories</a>
-      <a href="#featured">Explore listings</a>
-      <a href="#professionals">Professionals</a>
-    </div>
-
-    <div class="footer-column">
-      <h4>For sellers</h4>
-      <a href="account.html">Start selling</a>
-      <a href="#how">How it works</a>
-    </div>
-
-    <div class="footer-column">
-      <h4>JickMarket</h4>
-      <a href="#home">Home</a>
-      <a href="account.html">Sign in / Register</a>
-    </div>
-  </div>
-
-  <div class="container footer-bottom">
-    <p>© <span id="year"></span> JickMarket. All rights reserved.</p>
-    <span>Made for Ghana</span>
   </div>
 </footer>
 
 <nav class="bottom-navigation" aria-label="Customer navigation">
-  <a href="index.html" class="active">
-    <span class="nav-icon">⌂</span>
-    <span>Home</span>
-  </a>
-
-  <a href="favourites.html">
-    <span class="nav-icon">♡</span>
-    <span>Favourites</span>
-  </a>
-
-  <a href="seller-dashboard.html" class="sell-nav">
-    <span class="nav-icon">＋</span>
-    <span>Sell</span>
-  </a>
-
-  <a href="notifications.html">
-    <span class="nav-icon">♧</span>
-    <span>Alerts</span>
-  </a>
-
-  <a href="account.html">
-    <span class="nav-icon">♙</span>
-    <span>Account</span>
-  </a>
+  <a href="index.html" class="active"><span class="nav-icon">⌂</span><span>Home</span></a>
+  <a href="favourites.html"><span class="nav-icon">♡</span><span>Favourites</span></a>
+  <a href="seller-dashboard.html" class="sell-nav"><span class="nav-icon">＋</span><span>Sell</span></a>
+  <a href="notifications.html"><span class="nav-icon">♧</span><span>Alerts</span></a>
+  <a href="account.html"><span class="nav-icon">♙</span><span>Account</span></a>
 </nav>
 
 <script src="script.js"></script>
-
 </body>
 </html>
